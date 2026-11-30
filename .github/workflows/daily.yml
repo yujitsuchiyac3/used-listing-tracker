@@ -1,10 +1,13 @@
 name: daily-listing-html
 
-# 1日1回(JST 8:03 = UTC 23:03)にクロールしてHTMLを生成・コミットする。
+# 1日1回クロールしてHTMLを生成・コミットする。
 # メール送信はしないため Secrets は不要。手動実行(force_all)も可。
+# GitHub の定時実行は混雑で数時間遅れることがある(2026/11 は 3〜7時間遅れ)ため、
+# JST 4:17 を本番、JST 8:03 を予備として2回予約し、その日の分が済んでいれば予備は何もしない。
 on:
   schedule:
-    - cron: "3 23 * * *"
+    - cron: "17 19 * * *"   # JST 4:17
+    - cron: "3 23 * * *"    # JST 8:03(予備)
   workflow_dispatch:
     inputs:
       force_all:
@@ -22,31 +25,50 @@ concurrency:
 jobs:
   crawl-and-generate:
     runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Tokyo   # 日付(新着の日・アーカイブ名)を日本時間で決める
     steps:
+      # 待たされた予備実行が古いコミットを取らないよう、常に main の最新を取る
       - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Skip if today's run is already done
+        id: guard
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ -f data/summary.json ] \
+             && grep -q "\"date\": \"$(date +%F)\"" data/summary.json; then
+            echo "本日($(date +%F))分は実行済みのためスキップ"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/setup-python@v5
+        if: steps.guard.outputs.skip != 'true'
         with:
           python-version: "3.11"
           cache: pip
 
       - name: Install dependencies
+        if: steps.guard.outputs.skip != 'true'
         run: pip install -r requirements.txt
 
       - name: Crawl and generate HTML
+        if: steps.guard.outputs.skip != 'true'
         run: |
           ARGS=""
           [ "${{ inputs.force_all }}" = "true" ] && ARGS="--force-all"
           python3 main.py $ARGS
 
       - name: Commit generated HTML and snapshot
+        if: steps.guard.outputs.skip != 'true'
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/latest.html data/catalog.html data/index.html data/watch.html data/watch_seen.json data/new_today.json data/summary.json data/state.json data/history.json data/trends.html data/archive || true
+          git add data/latest.html data/catalog.html data/index.html data/watch.html data/watch_seen.json data/new_today.json data/summary.json data/state.json data/history.json data/trends.html data/gone.json data/archive || true
           if git diff --cached --quiet; then
             echo "変更なし"
           else
-            git commit -m "chore: daily HTML update ($(date -u +%Y-%m-%d))"
+            git commit -m "chore: daily HTML update ($(date +%Y-%m-%d))"
+            git pull --rebase origin main
             git push
           fi

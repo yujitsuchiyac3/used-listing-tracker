@@ -79,6 +79,11 @@ a{color:inherit;text-decoration:none}
 .sec h2{margin:0;font-size:15px}
 .sec .cnt{color:var(--sub);font-size:12px}
 .sec .cnt b{color:var(--hot)}
+.sec h2 em{font-style:normal;color:var(--hot)}
+.sec .sp{flex:1}
+.sec .btn{padding:3px 10px;font-size:12px}
+.warn{margin:14px 0 0;padding:8px 12px;border-left:3px solid var(--hot);background:var(--well);
+  font-size:12.5px}
 .sec .rule{display:none}
 .hero + .sec{margin-top:18px}
 .sec[id]{scroll-margin-top:calc(var(--toph,0px) + var(--jumph,0px) + 8px)}
@@ -403,11 +408,12 @@ FRESH_DAYS = 60
 RECENT_DAYS = 7     # 初めて開いたときに未読扱いにする日数
 
 
-def _fresh_block(watch_groups, site_names, day: date, meta: str) -> str:
+def _fresh_block(watch_groups, site_names, day: date, meta: str, *, as_section=False) -> str:
     """フォロー該当のうち最近見つかった品を写真で並べる枠。
 
     どれを「新着」として出すかはブラウザ側(_UNREAD_JS)が前回の閲覧日と比べて決める。
     JavaScript が使えない環境では、最近見つかった品がそのまま全部見える。
+    as_section=True でページ途中の見出し(h2)として出す(ホーム用)。
     """
     e = html.escape
     items, first_seen, new_keys, label_of = _flatten_watch(watch_groups)
@@ -415,10 +421,14 @@ def _fresh_block(watch_groups, site_names, day: date, meta: str) -> str:
     recent_since = (day - timedelta(days=RECENT_DAYS)).isoformat()
     picks = [it for it in _by_first_seen(items, first_seen, new_keys)
              if first_seen.get(it.key(), "") >= since][:FRESH_MAX]
-    out = [f'<section id="fresh" data-today="{day.isoformat()}">',
-           '<div class="hero"><div><h1 id="fresh-h">最近見つかったフォロー該当</h1>'
-           f'<div class="meta">{meta}</div></div>'
-           '<button class="btn" id="markread" type="button">すべて既読にする</button></div>']
+    btn = '<button class="btn" id="markread" type="button">すべて既読にする</button>'
+    out = [f'<section id="fresh" data-today="{day.isoformat()}">']
+    if as_section:
+        out.append('<div class="sec"><h2 id="fresh-h">最近見つかったフォロー該当</h2>'
+                   f'<span class="cnt">{e(meta)}</span><span class="sp"></span>{btn}</div>')
+    else:
+        out.append('<div class="hero"><div><h1 id="fresh-h">最近見つかったフォロー該当</h1>'
+                   f'<div class="meta">{meta}</div></div>{btn}</div>')
     if picks:
         out.append('<div id="fresh-sub" class="meta" style="margin:-6px 0 10px">最近見つかった品</div>')
         out.append('<div class="g4">')
@@ -472,38 +482,73 @@ def build_watch(groups, site_names, day: date) -> str:
 
 # ---- ホーム ------------------------------------------------------------------
 
+HOME_NEW_MAX = 10
+
+
+def _home_new_order(new_by_site, label_of):
+    """ホームの「今日の新着」の並び: フォロー該当を先に、残りはサイトを順に1件ずつ。
+    1サイトの大量入荷で他サイトの新着が枠から押し出されないようにする。"""
+    flat = [it for its in new_by_site.values() for it in its]
+    followed = [it for it in flat if it.key() in label_of]
+    queues = [[it for it in its if it.key() not in label_of] for its in new_by_site.values()]
+    rest = []
+    while any(queues):
+        for q in queues:
+            if q:
+                rest.append(q.pop(0))
+    return followed + rest
+
+
 def build_home(day: date, *, new_by_site=None, watch_groups=None,
                site_names=None, inventory_total=0, n_sites=0,
-               archive_rows_html="", last_updated="", new_total=None) -> str:
-    """トップページ。フォローの新着を最上段に写真で出し、その下に全サイトの新着と記録。
+               archive_rows_html="", last_updated="", new_total=None,
+               failed_sites=(), partial_sites=()) -> str:
+    """トップページ。上から 今日の新着(全サイト) → フォローの新着 → 最近の記録。
     new_total を渡すと在庫データ無しでも件数表示だけは正確にできる。"""
+    e = html.escape
     site_names = site_names or {}
     new_by_site = new_by_site or {}
     watch_groups = watch_groups or []
     if new_total is None:
         new_total = sum(len(v) for v in new_by_site.values())
-    items, _, _, _ = _flatten_watch(watch_groups)
+    items, _, _, label_of = _flatten_watch(watch_groups)
 
     out = [page_head("中古計測器トラッカー", active="home")]
-    meta = (f"フォロー中 {len(items)}件 ・ 今日の新着 {new_total}件 ・ 全在庫 {inventory_total:,}件"
+    meta = (f"フォロー中 {len(items)}件 ・ 全在庫 {inventory_total:,}件"
             f" ・ {n_sites}サイト{(' ・ 最終更新 ' + last_updated) if last_updated else ''}")
-    if watch_groups:
-        out.append(_fresh_block(watch_groups, site_names, day, meta))
-        out.append('<a class="more" href="watch.html">フォロー一覧へ →</a>')
-    else:
-        out.append(f'<div class="hero"><div><h1>中古計測器トラッカー</h1>'
-                   f'<div class="meta">{meta}</div></div></div>')
+    out.append(f'<div class="hero"><div><h1>今日の新着 <em>{new_total}件</em></h1>'
+               f'<div class="meta">{meta}</div></div></div>')
 
-    flat_new = [it for its in new_by_site.values() for it in its]
-    if flat_new:
-        out.append('<div class="sec"><h2>今日の新着(全サイト)</h2>'
-                   f'<span class="cnt">{new_total}件</span></div>')
-        out.append('<div class="g5">')
-        out.extend(_photo_card(it, site_label=site_names.get(it.site, it.site))
-                   for it in flat_new[:10])
+    # 取得できなかった/一部だけのサイト(在庫数や新着が少なく見える理由)
+    warns = []
+    if failed_sites:
+        warns.append("取得できなかったサイト: "
+                     + "、".join(site_names.get(s, s) for s in failed_sites))
+    if partial_sites:
+        warns.append("一部しか取得できなかったサイト: "
+                     + "、".join(site_names.get(s, s) for s in partial_sites))
+    if warns:
+        out.append(f'<div class="warn">{e(" / ".join(warns))}(翌日の巡回で自動的に戻ります)</div>')
+
+    ordered = _home_new_order(new_by_site, label_of)
+    if ordered:
+        out.append('<div class="g5" style="margin-top:14px">')
+        out.extend(_photo_card(it, site_label=site_names.get(it.site, it.site),
+                               tag=_short_label(label_of[it.key()]) if it.key() in label_of else "")
+                   for it in ordered[:HOME_NEW_MAX])
         out.append('</div>')
-        if new_total > 10:
-            out.append('<a class="more" href="latest.html">すべての新着を見る →</a>')
+        more = (f"すべての新着を見る({new_total}件) →" if new_total > HOME_NEW_MAX
+                else "サイト別の新着を見る →")
+        out.append(f'<a class="more" href="latest.html">{more}</a>')
+    elif new_total:
+        out.append('<a class="more" href="latest.html">新着を見る →</a>')
+    else:
+        out.append('<div class="empty">今日の新着はありませんでした。</div>')
+
+    if watch_groups:
+        out.append(_fresh_block(watch_groups, site_names, day,
+                                f"フォロー中 {len(items)}件", as_section=True))
+        out.append('<a class="more" href="watch.html">フォロー一覧へ →</a>')
 
     if archive_rows_html:
         out.append('<div class="sec"><h2>最近の記録</h2></div>')
