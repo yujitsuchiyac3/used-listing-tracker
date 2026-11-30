@@ -130,6 +130,9 @@ a{color:inherit;text-decoration:none}
 .row .sub{flex:0 1 auto;text-align:right}
 .pr{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pr.ask{font-weight:400;color:var(--sub);font-size:12.5px}
+.qty{margin-left:6px;padding:0 6px;border:1px solid var(--ink);font-size:11px;font-weight:700;
+  white-space:nowrap}
+.hsub{font-size:.68em;font-weight:400;color:var(--sub)}
 #fresh.has .pc:not(.unread){display:none}
 #fresh:not(.has) .g4 .pc:nth-child(n+9){display:none}
 .empty{border:1px dashed var(--line);padding:24px;text-align:center;color:var(--sub)}
@@ -205,9 +208,11 @@ _UNREAD_JS = r"""
     }else{
       h.innerHTML = n ? '最近7日間に <em>'+n+'件</em> 見つかりました' : '最近7日間の新着はありません';
     }
+    // 新着0件でも下に並ぶのは「最近見つかった品」(新着ではない)ことを見出しで示す
+    if(!n && s.querySelector('.pc'))
+      h.innerHTML += ' <span class="hsub">— 最近'+s.getAttribute('data-days')+'日に見つかった品</span>';
     s.classList.toggle('has', n>0);
     var b=document.getElementById('markread'); if(b) b.style.display = n ? '' : 'none';
-    var sub=document.getElementById('fresh-sub'); if(sub) sub.style.display = n ? 'none' : '';
   }
   var b=document.getElementById('markread');
   if(b) b.onclick=function(){ prev=today; try{ sessionStorage.setItem(K,prev); }catch(e){} apply(); };
@@ -251,7 +256,7 @@ def page_foot() -> str:
 # ---- 写真カード(全ページ共通) ----------------------------------------------
 
 def _photo_card(it: Listing, *, site_label: str = "", seen: str = "",
-                recent: bool = False, tag: str = "") -> str:
+                recent: bool = False, tag: str = "", n: int = 1) -> str:
     """写真を主役にしたカード。
 
     seen: フォローに初めて載った日(YYYY-MM-DD)。指定すると未読判定の対象になる。
@@ -278,16 +283,40 @@ def _photo_card(it: Listing, *, site_label: str = "", seen: str = "",
     desc = " ".join(x for x in (it.maker, it.name if it.name != title else "") if x)
     right = site_label
     tip = " / ".join(x for x in (title, it.condition) if x)
+    qty = ""
+    if n > 1:
+        qty = f'<span class="qty">{n}台</span>'
+        tip += f"(同じ機種・同じ価格で{n}台出品。リンクは1台目)"
     return (f'<a class="pc" href="{e(it.url)}" target="_blank" rel="noopener" title="{e(tip)}"{attrs}>'
             f'<span class="ph">{img}{new}{tg}<span class="opened">確認済み</span></span><div class="cap">'
             f'<div class="mdl">{e(title)}</div><div class="sub">{e(desc)}</div>'
-            f'<div class="row">{_price_html(it)}<span class="sub">{e(right)}</span></div>'
+            f'<div class="row"><span>{_price_html(it)}{qty}</span><span class="sub">{e(right)}</span></div>'
             "</div></a>")
 
 
-def _card(it: Listing) -> str:
+def _card(it: Listing, n: int = 1) -> str:
     """新着・全在庫ページ用(サイト別に並べるのでサイト名は出さない)。"""
-    return _photo_card(it)
+    return _photo_card(it, n=n)
+
+
+def _group_same(items):
+    """同じサイトで メーカー/型番/名称/価格 が一致する品(別個体の同一機種)を1枚にまとめる。
+
+    戻り値: [(代表の品, 台数)]。並びは各組の最初の品の位置。代表は最初の品で、リンクもそれ。
+    型番が空の品はまとめない(別物を誤ってまとめないため)。
+    """
+    out, pos = [], {}
+    for it in items:
+        if not it.model:
+            out.append([it, 1])
+            continue
+        k = (it.site, it.maker, it.model, it.name, it.price)
+        if k in pos:
+            out[pos[k]][1] += 1
+        else:
+            pos[k] = len(out)
+            out.append([it, 1])
+    return [(it, n) for it, n in out]
 
 
 # ---- 件名 / テキスト --------------------------------------------------------
@@ -355,7 +384,7 @@ def build_html(new_by_site, site_names, day: date, *, kind: str = "new",
             out.append(f'<div class="sec"><h2>{e(site_names.get(site, site))}</h2>'
                        f'<span class="cnt">{len(items):,}件</span></div>')
             out.append('<div class="g5">')
-            out.extend(_card(it) for it in items)
+            out.extend(_card(it, n) for it, n in _group_same(items))
             out.append("</div>")
 
     if extra_html:
@@ -419,10 +448,10 @@ def _fresh_block(watch_groups, site_names, day: date, meta: str, *, as_section=F
     items, first_seen, new_keys, label_of = _flatten_watch(watch_groups)
     since = (day - timedelta(days=FRESH_DAYS)).isoformat()
     recent_since = (day - timedelta(days=RECENT_DAYS)).isoformat()
-    picks = [it for it in _by_first_seen(items, first_seen, new_keys)
-             if first_seen.get(it.key(), "") >= since][:FRESH_MAX]
+    picks = _group_same([it for it in _by_first_seen(items, first_seen, new_keys)
+                         if first_seen.get(it.key(), "") >= since])[:FRESH_MAX]
     btn = '<button class="btn" id="markread" type="button">すべて既読にする</button>'
-    out = [f'<section id="fresh" data-today="{day.isoformat()}">']
+    out = [f'<section id="fresh" data-today="{day.isoformat()}" data-days="{FRESH_DAYS}">']
     if as_section:
         out.append('<div class="sec"><h2 id="fresh-h">最近見つかったフォロー該当</h2>'
                    f'<span class="cnt">{e(meta)}</span><span class="sp"></span>{btn}</div>')
@@ -430,13 +459,12 @@ def _fresh_block(watch_groups, site_names, day: date, meta: str, *, as_section=F
         out.append('<div class="hero"><div><h1 id="fresh-h">最近見つかったフォロー該当</h1>'
                    f'<div class="meta">{meta}</div></div>{btn}</div>')
     if picks:
-        out.append('<div id="fresh-sub" class="meta" style="margin:-6px 0 10px">最近見つかった品</div>')
         out.append('<div class="g4">')
-        for it in picks:
+        for it, n in picks:
             seen = first_seen.get(it.key(), "")
             out.append(_photo_card(it, site_label=site_names.get(it.site, it.site), seen=seen,
                                    recent=seen >= recent_since,
-                                   tag=_short_label(label_of[it.key()])))
+                                   tag=_short_label(label_of[it.key()]), n=n))
         out.append("</div>")
     else:
         out.append('<div class="empty">最近見つかったフォロー該当はありません。</div>')
@@ -473,7 +501,8 @@ def build_watch(groups, site_names, day: date) -> str:
             continue
         out.append('<div class="g5">')
         out.extend(_photo_card(it, site_label=site_names.get(it.site, it.site),
-                               seen=first_seen.get(it.key(), "")) for it in its)
+                               seen=first_seen.get(it.key(), ""), n=n)
+                   for it, n in _group_same(its))
         out.append("</div>")
 
     out.append(page_foot())
@@ -534,8 +563,9 @@ def build_home(day: date, *, new_by_site=None, watch_groups=None,
     if ordered:
         out.append('<div class="g5" style="margin-top:14px">')
         out.extend(_photo_card(it, site_label=site_names.get(it.site, it.site),
-                               tag=_short_label(label_of[it.key()]) if it.key() in label_of else "")
-                   for it in ordered[:HOME_NEW_MAX])
+                               tag=_short_label(label_of[it.key()]) if it.key() in label_of else "",
+                               n=n)
+                   for it, n in _group_same(ordered)[:HOME_NEW_MAX])
         out.append('</div>')
         more = (f"すべての新着を見る({new_total}件) →" if new_total > HOME_NEW_MAX
                 else "サイト別の新着を見る →")

@@ -55,6 +55,16 @@ class HomeTest(unittest.TestCase):
         self.assertEqual(got[0], "b:1")                   # フォロー該当が先頭
         self.assertEqual(got[1:4], ["a:0", "b:0", "a:1"])  # 残りはサイト交互
 
+    def test_same_model_same_price_grouped(self):
+        a1 = Listing(site="k", uid="1", url="u1", maker="M", model="6240A", price="132,000円")
+        a2 = Listing(site="k", uid="2", url="u2", maker="M", model="6240A", price="132,000円")
+        b = Listing(site="k", uid="3", url="u3", maker="M", model="6240A", price="99,000円")
+        c = Listing(site="z", uid="4", url="u4", maker="M", model="6240A", price="132,000円")
+        got = [(it.uid, n) for it, n in notifier._group_same([a1, b, a2, c])]
+        # 価格違い・サイト違いはまとめない。代表(リンク)は1台目
+        self.assertEqual(got, [("1", 2), ("3", 1), ("4", 1)])
+        self.assertIn("2台", notifier._photo_card(a1, n=2))
+
     def test_warning_for_failed_sites(self):
         h = notifier.build_home(date(2026, 11, 30), site_names={"k": "計測器ランド"},
                                 partial_sites=["k"])
