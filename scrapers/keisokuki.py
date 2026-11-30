@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 from typing import List, Optional
+from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
@@ -76,6 +77,11 @@ class KeisokukiScraper(Scraper):
             image_url = ""
             if img and img.get("src"):
                 image_url = img["src"].split("?")[0]  # キャッシュバスター除去
+                if "noimage" in image_url:
+                    # 写真未登録のプレースホルダ。相対パスのため公開ページでは画像切れになる
+                    image_url = ""
+                else:
+                    image_url = urljoin(self.base_url + "/", image_url)
 
             price_el = sec.select_one(".selling_price")
             price_text = price_el.get_text(" ", strip=True) if price_el else ""
