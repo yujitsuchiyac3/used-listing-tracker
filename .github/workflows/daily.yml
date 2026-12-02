@@ -1,13 +1,11 @@
 name: daily-listing-html
 
-# 1日1回クロールしてHTMLを生成・コミットする。
-# メール送信はしないため Secrets は不要。手動実行(force_all)も可。
-# GitHub の定時実行は混雑で数時間遅れることがある(2026/11 は 3〜7時間遅れ)ため、
-# JST 4:17 を本番、JST 8:03 を予備として2回予約し、その日の分が済んでいれば予備は何もしない。
+# 1日1回(JST 4:17 = UTC 19:17)にクロールしてHTMLを生成・コミットする。
+# GitHub の定期実行は混む時間帯に数時間遅れる(UTC 23:03 指定で 2026-11 は 3〜13 時間遅れた)ため、
+# 混みにくい時刻・半端な分にずらしてある。メール送信はしないため Secrets は不要。手動実行(force_all)も可。
 on:
   schedule:
-    - cron: "17 19 * * *"   # JST 4:17
-    - cron: "3 23 * * *"    # JST 8:03(予備)
+    - cron: "17 19 * * *"
   workflow_dispatch:
     inputs:
       force_all:
@@ -26,7 +24,8 @@ jobs:
   crawl-and-generate:
     runs-on: ubuntu-latest
     env:
-      TZ: Asia/Tokyo   # 日付(新着の日・アーカイブ名)を日本時間で決める
+      # 見つけた日・アーカイブの日付を日本時間にする(UTC だと早朝の巡回が前日扱いになる)
+      TZ: Asia/Tokyo
     steps:
       # 待たされた予備実行が古いコミットを取らないよう、常に main の最新を取る
       - uses: actions/checkout@v4

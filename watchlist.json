@@ -1,20 +1,44 @@
 [
   {
-    "label": "レーザー顕微鏡",
+    "label": "低温プローブステーション",
+    "priority": "top",
+    "note": "出たら即決したい",
     "keywords": [
-      "レーザー顕微鏡", "レーザ顕微鏡", "レーザ顕微", "レーザー顕微",
-      "レーザーマイクロスコープ", "レーザマイクロスコープ",
-      "共焦点顕微鏡", "共焦点レーザ", "コンフォーカル", "confocal",
-      "形状測定顕微鏡", "形状解析レーザ", "超深度",
-      "VK-X", "VK-8", "VK-9", "VKX", "LEXT"
+      "低温プローブ", "低温プローバ", "極低温プローブ", "極低温プローバ",
+      "クライオプローバ", "クライオプローブ", "クライオスタットプローブ",
+      "cryogenic probe", "cryo probe", "cryo prober", "cryostat probe",
+      "crx-4k", "crx-vf", "crx-em", "crx-6.5k", "lakeshore crx",
+      "ttp4", "ttp6", "cpx-vf", "cpx-hf", "fwpx"
     ],
     "exclude": [
-      "デジタルマイクロスコープ", "vhx", "ols-", "acterna",
-      "光損失", "光ロス"
+      "オシロスコープ用プローブ", "プローブ用電源", "電圧プローブ", "電流プローブ"
+    ]
+  },
+  {
+    "label": "プローブステーション",
+    "priority": "key",
+    "keywords": [
+      "プローブステーション", "プローブ・ステーション", "probe station", "probestation",
+      "プローバ", "プローバー", "prober",
+      "ウェハプローバ", "ウエハプローバ", "ウェーハプローバ",
+      "プローブポジショナ", "micromanipulator",
+      "cascade microtech", "formfactor", "signatone", "suss microtec",
+      "vector semiconductor", "uf200", "uf3000", "eps150", "summit 12000",
+      "低温プローブ", "低温プローバ", "極低温プローブ", "極低温プローバ",
+      "クライオプローバ", "クライオプローブ", "クライオスタットプローブ",
+      "cryogenic probe", "cryo probe", "cryo prober", "cryostat probe",
+      "冷却チャック", "低温チャック", "温調チャック", "クライオチャック",
+      "crx-4k", "crx-vf", "crx-em", "crx-6.5k", "lakeshore crx",
+      "janis", "ジャニス", "montana instruments", "mmr technologies", "attocube"
+    ],
+    "exclude": [
+      "オシロスコープ用プローブ", "プローブ用電源", "電圧プローブ", "電流プローブ"
     ]
   },
   {
     "label": "段差計(触針式プロファイラ)",
+    "priority": "key",
+    "note": "Dektak・Alpha-Step・サーフコーダを探している",
     "keywords": [
       "段差計", "段差測定", "段差測定機", "段差測定器", "非接触段差",
       "触針式", "触針式段差", "表面粗さ", "粗さ計", "粗さ測定",
@@ -34,6 +58,21 @@
     ]
   },
   {
+    "label": "バイポーラ電源",
+    "priority": "key",
+    "note": "本命は NF HSA4101・BA4850",
+    "keywords": [
+      "バイポーラ", "bipolar",
+      "双極性電源", "4象限", "四象限", "4-quadrant", "four quadrant",
+      "双方向直流電源", "双方向電源",
+      "bp46", "hsa4", "hsa4101", "ba48", "ba4850", "ba4825", "bop", "bws", "pbz",
+      "高速バイポーラ", "バイポーラアンプ", "バイポーラ電源アンプ"
+    ],
+    "exclude": [
+      "トランジスタ", "transistor", "バイポーラプレート", "バイポーラ電極"
+    ]
+  },
+  {
     "label": "ベクトルネットワークアナライザ",
     "keywords": [
       "ネットワークアナライザ", "ネットワークアナライザー", "ネットワーク・アナライザ",
@@ -49,21 +88,9 @@
       "vectorstar", "shockline", "copper mountain", "s5048", "s7530"
     ],
     "exclude": [
+      "集塵機",
       "プロトコルアナライザ", "lanアナライザ", "パケット", "ethernet アナライザ",
       "scalar network", "スカラネットワーク", "スカラーネットワーク"
-    ]
-  },
-  {
-    "label": "バイポーラ電源",
-    "keywords": [
-      "バイポーラ", "bipolar",
-      "双極性電源", "4象限", "四象限", "4-quadrant", "four quadrant",
-      "双方向直流電源", "双方向電源",
-      "bp46", "hsa4", "hsa4101", "ba48", "ba4850", "ba4825", "bop", "bws", "pbz",
-      "高速バイポーラ", "バイポーラアンプ", "バイポーラ電源アンプ"
-    ],
-    "exclude": [
-      "トランジスタ", "transistor", "バイポーラプレート", "バイポーラ電極"
     ]
   },
   {
@@ -97,23 +124,17 @@
     ]
   },
   {
-    "label": "プローブステーション",
+    "label": "レーザー顕微鏡",
     "keywords": [
-      "プローブステーション", "プローブ・ステーション", "probe station", "probestation",
-      "プローバ", "プローバー", "prober",
-      "ウェハプローバ", "ウエハプローバ", "ウェーハプローバ",
-      "プローブポジショナ", "micromanipulator",
-      "cascade microtech", "formfactor", "signatone", "suss microtec",
-      "vector semiconductor", "uf200", "uf3000", "eps150", "summit 12000",
-      "低温プローブ", "低温プローバ", "極低温プローブ", "極低温プローバ",
-      "クライオプローバ", "クライオプローブ", "クライオスタットプローブ",
-      "cryogenic probe", "cryo probe", "cryo prober", "cryostat probe",
-      "冷却チャック", "低温チャック", "温調チャック", "クライオチャック",
-      "crx-4k", "crx-vf", "crx-em", "crx-6.5k", "lakeshore crx",
-      "janis", "ジャニス", "montana instruments", "mmr technologies", "attocube"
+      "レーザー顕微鏡", "レーザ顕微鏡", "レーザ顕微", "レーザー顕微",
+      "レーザーマイクロスコープ", "レーザマイクロスコープ",
+      "共焦点顕微鏡", "共焦点レーザ", "コンフォーカル", "confocal",
+      "形状測定顕微鏡", "形状解析レーザ", "超深度",
+      "VK-X", "VK-8", "VK-9", "VKX", "LEXT"
     ],
     "exclude": [
-      "オシロスコープ用プローブ", "プローブ用電源", "電圧プローブ", "電流プローブ"
+      "デジタルマイクロスコープ", "vhx", "ols-", "acterna",
+      "光損失", "光ロス"
     ]
   },
   {

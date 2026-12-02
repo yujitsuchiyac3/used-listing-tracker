@@ -47,12 +47,14 @@ def page_css() -> str:
     return """
 <style>
 :root{
-  --bg:#fff; --ink:#1c1c1c; --sub:#767676; --line:#e6e6e6; --well:#f1f1ef;
-  --hot:#d9480f; --link:#1f4e79; --head:#f6f6f4;
+  --bg:#f6f7f9; --ink:#121418; --sub:#5b616b; --faint:#9aa0a8; --line:#cfd3da; --well:#e4e7ec;
+  --hot:#2346d6; --link:#2346d6; --head:#eceef2;
+  --f-index:"Zen Kaku Gothic New","Hiragino Sans",sans-serif;
+  --f-num:"Barlow Condensed","Arial Narrow",sans-serif;
 }
 @media (prefers-color-scheme:dark){
-  :root{ --bg:#16171a; --ink:#ececec; --sub:#9b9da3; --line:#2c2e33; --well:#22242a;
-    --hot:#ff7a3d; --link:#8db8e8; --head:#1d1f23; }
+  :root{ --bg:#111317; --ink:#e9ebef; --sub:#a0a7b1; --faint:#666d77; --line:#2c3038; --well:#1f2228;
+    --hot:#8fa6ff; --link:#8fa6ff; --head:#1a1d22; color-scheme:dark; }
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 FONTSTACK;
@@ -79,11 +81,6 @@ a{color:inherit;text-decoration:none}
 .sec h2{margin:0;font-size:15px}
 .sec .cnt{color:var(--sub);font-size:12px}
 .sec .cnt b{color:var(--hot)}
-.sec h2 em{font-style:normal;color:var(--hot)}
-.sec .sp{flex:1}
-.sec .btn{padding:3px 10px;font-size:12px}
-.warn{margin:14px 0 0;padding:8px 12px;border-left:3px solid var(--hot);background:var(--well);
-  font-size:12.5px}
 .sec .rule{display:none}
 .hero + .sec{margin-top:18px}
 .sec[id]{scroll-margin-top:calc(var(--toph,0px) + var(--jumph,0px) + 8px)}
@@ -130,9 +127,6 @@ a{color:inherit;text-decoration:none}
 .row .sub{flex:0 1 auto;text-align:right}
 .pr{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pr.ask{font-weight:400;color:var(--sub);font-size:12.5px}
-.qty{margin-left:6px;padding:0 6px;border:1px solid var(--ink);font-size:11px;font-weight:700;
-  white-space:nowrap}
-.hsub{font-size:.68em;font-weight:400;color:var(--sub)}
 #fresh.has .pc:not(.unread){display:none}
 #fresh:not(.has) .g4 .pc:nth-child(n+9){display:none}
 .empty{border:1px dashed var(--line);padding:24px;text-align:center;color:var(--sub)}
@@ -148,6 +142,66 @@ table.tb a{color:var(--link)}
 .muted{color:var(--sub)}
 .scroll{overflow-x:auto}
 .foot{margin-top:40px;color:var(--sub);font-size:11px;text-align:center}
+/* フォローの索引: 探しものの名前を大きく、件数を右に大きな数字で。目立たせるのはここだけ */
+.since{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:20px 0 16px;font-size:14px;color:var(--sub)}
+.since b{color:var(--ink)}
+.since button{font:inherit;font-size:13px;background:none;border:0;padding:0;color:var(--link);cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px}
+.hunt{list-style:none;margin:0 0 40px;padding:0;border-top:2px solid var(--ink)}
+.hunt a.hr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"hn hc" "hs hs" "hp hp";
+  column-gap:16px;padding:14px 0 16px;border-bottom:1px solid var(--line)}
+.hn{grid-area:hn;font:900 clamp(22px,5.6vw,34px)/1.18 var(--f-index);letter-spacing:-.01em;
+  word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.hc{grid-area:hc;font:600 clamp(30px,7vw,44px)/1 var(--f-num);color:var(--hot);text-align:right;
+  font-variant-numeric:tabular-nums;align-self:start}
+.hunt li.p-rest .hn{font-weight:700;font-size:clamp(18px,4.2vw,24px)}
+.hunt li.p-rest .hc{font-size:clamp(24px,5.4vw,32px)}
+.hunt li.zero .hn,.hunt li.zero .hc{color:var(--faint)}
+.hs{grid-area:hs;font-size:13px;color:var(--sub);margin-top:4px;display:flex;flex-wrap:wrap;gap:0 14px}
+.hs span{white-space:nowrap}
+.hunt li.p-top .hs{color:var(--hot);font-weight:700}
+.hs .fresh{color:var(--hot);font-weight:700}
+.hp{grid-area:hp;display:flex;gap:6px;margin-top:10px}
+.hp i{display:block;width:76px;max-width:30%;aspect-ratio:4/3;overflow:hidden;background:var(--well)}
+.hp img{width:100%;height:100%;object-fit:cover;display:block}
+.hunt li.p-rest .hp i{width:56px}
+.hunt a.hr:hover .hn{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.sort{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin:0 0 6px}
+.sort button{font:inherit;background:none;border:0;padding:4px 0;color:var(--sub);cursor:pointer;border-bottom:2px solid transparent}
+.sort button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+details.grp{border-top:2px solid var(--ink);margin-top:28px}
+details.grp summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:12px;padding:12px 0 14px}
+details.grp summary::-webkit-details-marker{display:none}
+.gt{font:900 22px/1.25 var(--f-index)}
+details.grp.p-rest .gt{font-weight:700;font-size:19px}
+.gc{font:600 20px/1 var(--f-num);color:var(--hot)}
+details.grp summary::after{content:"開く";margin-left:auto;font-size:12.5px;color:var(--sub)}
+details.grp[open] summary::after{content:"閉じる"}
+details.grp[id]{scroll-margin-top:calc(var(--toph,0px) + 8px)}
+.items{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;column-gap:32px}
+@media (min-width:780px){.items{grid-template-columns:1fr 1fr}}
+.it{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.it.off{display:none}
+.itph{display:block;aspect-ratio:4/3;max-width:100%;background:var(--well);overflow:hidden;position:relative}
+.itph img{width:100%;height:100%;object-fit:cover;display:block}
+.itph .noimg{font-size:11px;letter-spacing:0}
+.ittx{display:flex;flex-direction:column;gap:1px;min-width:0}
+.itm{font:600 22px/1.1 var(--f-num);letter-spacing:.01em;overflow-wrap:anywhere}
+.itm:hover{text-decoration:underline;text-underline-offset:3px}
+.itn{font-size:13.5px;overflow-wrap:anywhere}
+.itp{font:600 20px/1.3 var(--f-num);font-variant-numeric:tabular-nums;margin-top:2px}
+.itp.ask{font-family:inherit;font-weight:400;font-size:13px;line-height:1.6;color:var(--sub)}
+.itmeta{display:flex;flex-wrap:wrap;gap:0 12px;font-size:12px;color:var(--sub)}
+.italso{font-size:12px;color:var(--sub)}
+.it.fresh .itmeta span:last-child{color:var(--hot);font-weight:700}
+.it.opened .itm{color:var(--sub)}
+.it.opened .itph img{opacity:.6}
+.hempty{margin:0 0 8px;color:var(--sub);max-width:40em}
+.hempty span{font-size:13px}
+.helse{font-size:13px;color:var(--sub);margin:10px 0 0}
+.helse a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.today{font-size:13.5px;color:var(--sub);margin:0}
+.today a{color:var(--link)}
 @media (max-width:1000px){.g4{grid-template-columns:repeat(3,minmax(0,1fr))}
   .g5{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:700px){
@@ -169,6 +223,9 @@ def page_head(title: str, subtitle: str = "", active: str = "", base: str = "") 
     e = html.escape
     return f"""<!doctype html><html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700;900&family=Barlow+Condensed:wght@600&display=swap">
 <title>{e(title)}</title>{page_css()}</head><body>
 <div class="top"><div class="top-in">
 <a class="brand" href="{base}index.html">中古計測器トラッカー</a>
@@ -208,11 +265,9 @@ _UNREAD_JS = r"""
     }else{
       h.innerHTML = n ? '最近7日間に <em>'+n+'件</em> 見つかりました' : '最近7日間の新着はありません';
     }
-    // 新着0件でも下に並ぶのは「最近見つかった品」(新着ではない)ことを見出しで示す
-    if(!n && s.querySelector('.pc'))
-      h.innerHTML += ' <span class="hsub">— 最近'+s.getAttribute('data-days')+'日に見つかった品</span>';
     s.classList.toggle('has', n>0);
     var b=document.getElementById('markread'); if(b) b.style.display = n ? '' : 'none';
+    var sub=document.getElementById('fresh-sub'); if(sub) sub.style.display = n ? 'none' : '';
   }
   var b=document.getElementById('markread');
   if(b) b.onclick=function(){ prev=today; try{ sessionStorage.setItem(K,prev); }catch(e){} apply(); };
@@ -256,7 +311,7 @@ def page_foot() -> str:
 # ---- 写真カード(全ページ共通) ----------------------------------------------
 
 def _photo_card(it: Listing, *, site_label: str = "", seen: str = "",
-                recent: bool = False, tag: str = "", n: int = 1) -> str:
+                recent: bool = False, tag: str = "") -> str:
     """写真を主役にしたカード。
 
     seen: フォローに初めて載った日(YYYY-MM-DD)。指定すると未読判定の対象になる。
@@ -265,8 +320,8 @@ def _photo_card(it: Listing, *, site_label: str = "", seen: str = "",
     """
     e = html.escape
     title = it.model or it.name
-    if it.image_url:
-        img = f'<img src="{e(it.image_url)}" alt="" loading="lazy">'
+    if _img_ok(it.image_url):
+        img = f'<img src="{e(it.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer">'
     else:
         kind = "PDF掲載" if it.site == "orix" else "写真なし"
         img = f'<span class="noimg"><b>{e(title)}</b>{kind}</span>'
@@ -283,40 +338,16 @@ def _photo_card(it: Listing, *, site_label: str = "", seen: str = "",
     desc = " ".join(x for x in (it.maker, it.name if it.name != title else "") if x)
     right = site_label
     tip = " / ".join(x for x in (title, it.condition) if x)
-    qty = ""
-    if n > 1:
-        qty = f'<span class="qty">{n}台</span>'
-        tip += f"(同じ機種・同じ価格で{n}台出品。リンクは1台目)"
     return (f'<a class="pc" href="{e(it.url)}" target="_blank" rel="noopener" title="{e(tip)}"{attrs}>'
             f'<span class="ph">{img}{new}{tg}<span class="opened">確認済み</span></span><div class="cap">'
             f'<div class="mdl">{e(title)}</div><div class="sub">{e(desc)}</div>'
-            f'<div class="row"><span>{_price_html(it)}{qty}</span><span class="sub">{e(right)}</span></div>'
+            f'<div class="row">{_price_html(it)}<span class="sub">{e(right)}</span></div>'
             "</div></a>")
 
 
-def _card(it: Listing, n: int = 1) -> str:
+def _card(it: Listing) -> str:
     """新着・全在庫ページ用(サイト別に並べるのでサイト名は出さない)。"""
-    return _photo_card(it, n=n)
-
-
-def _group_same(items):
-    """同じサイトで メーカー/型番/名称/価格 が一致する品(別個体の同一機種)を1枚にまとめる。
-
-    戻り値: [(代表の品, 台数)]。並びは各組の最初の品の位置。代表は最初の品で、リンクもそれ。
-    型番が空の品はまとめない(別物を誤ってまとめないため)。
-    """
-    out, pos = [], {}
-    for it in items:
-        if not it.model:
-            out.append([it, 1])
-            continue
-        k = (it.site, it.maker, it.model, it.name, it.price)
-        if k in pos:
-            out[pos[k]][1] += 1
-        else:
-            pos[k] = len(out)
-            out.append([it, 1])
-    return [(it, n) for it, n in out]
+    return _photo_card(it)
 
 
 # ---- 件名 / テキスト --------------------------------------------------------
@@ -384,7 +415,7 @@ def build_html(new_by_site, site_names, day: date, *, kind: str = "new",
             out.append(f'<div class="sec"><h2>{e(site_names.get(site, site))}</h2>'
                        f'<span class="cnt">{len(items):,}件</span></div>')
             out.append('<div class="g5">')
-            out.extend(_card(it, n) for it, n in _group_same(items))
+            out.extend(_card(it) for it in items)
             out.append("</div>")
 
     if extra_html:
@@ -431,108 +462,232 @@ def _flatten_watch(watch_groups):
     return items, first_seen, new_keys, label_of
 
 
-# 「前回から N件」枠に載せる候補: 見つけた日が新しい品(最大件数・遡る日数)
-FRESH_MAX = 24
-FRESH_DAYS = 60
-RECENT_DAYS = 7     # 初めて開いたときに未読扱いにする日数
+# ---- フォロー: 索引と欄(公式 skill 版) ------------------------------------------
+
+# 前回の閲覧日(ブラウザに保存)と各品の data-seen を比べ、新しく見つかった品に印を付ける。
+# 同じタブで再読み込みしても印が消えないよう、セッション中は最初に読んだ「前回」を使う。
+_HUNT_JS = r"""
+(function(){
+  var box=document.getElementById('since'); if(!box) return;
+  var today=box.getAttribute('data-today'), K='ult-last-visit', prev='';
+  try{ prev=sessionStorage.getItem(K);
+       if(prev===null){ prev=localStorage.getItem(K)||''; sessionStorage.setItem(K,prev); }
+       localStorage.setItem(K,today); }catch(e){ prev=''; }
+  if(!prev){ var d=new Date(today); d.setDate(d.getDate()-7); prev=d.toISOString().slice(0,10); var first=true; }
+  function md(d){ var p=d.split('-'); return (+p[1])+'/'+(+p[2]); }
+  function apply(){
+    var keys={};
+    document.querySelectorAll('.it[data-seen]').forEach(function(li){
+      var d=li.getAttribute('data-seen'), u=!!d && d>prev;
+      li.classList.toggle('fresh',u); if(u) keys[li.getAttribute('data-key')]=1;
+    });
+    document.querySelectorAll('.hunt li[data-seens]').forEach(function(r){
+      var n=(r.getAttribute('data-seens')||'').split(' ').filter(function(s){return s && s>prev;}).length;
+      var b=r.querySelector('.fresh'); if(!b) return;
+      b.textContent=n?('新しく '+n):''; b.hidden=!n;
+    });
+    var n=Object.keys(keys).length, t=document.getElementById('since-t'), btn=document.getElementById('markread');
+    var from=first?'最近7日間':('前回('+md(prev)+')から');
+    t.innerHTML = n ? from+' <b>'+n+'件</b> 新しく見つかりました' : from+'、フォローに新しく見つかった品はありません';
+    if(btn) btn.hidden=!n;
+  }
+  var btn=document.getElementById('markread');
+  if(btn) btn.onclick=function(){ prev=today; first=false; try{ sessionStorage.setItem(K,prev); }catch(e){} apply(); };
+  apply();
+  /* 並べ方 */
+  var lists=[].map.call(document.querySelectorAll('.items'),function(ul){return {ul:ul,orig:[].slice.call(ul.children)};});
+  var bn=document.getElementById('by-new'), bc=document.getElementById('by-cheap'), op=document.getElementById('only-price');
+  function sortApply(){
+    var cheap=bc.getAttribute('aria-pressed')==='true', only=op.getAttribute('aria-pressed')==='true';
+    lists.forEach(function(o){
+      var arr=o.orig.slice();
+      if(cheap) arr.sort(function(a,b){return (+a.dataset.price||Infinity)-(+b.dataset.price||Infinity);});
+      arr.forEach(function(li){ li.classList.toggle('off', only && !+li.dataset.price); o.ul.appendChild(li); });
+    });
+  }
+  if(bn){
+    bn.onclick=function(){bn.setAttribute('aria-pressed','true');bc.setAttribute('aria-pressed','false');sortApply();};
+    bc.onclick=function(){bc.setAttribute('aria-pressed','true');bn.setAttribute('aria-pressed','false');sortApply();};
+    op.onclick=function(){op.setAttribute('aria-pressed',op.getAttribute('aria-pressed')==='true'?'false':'true');sortApply();};
+  }
+  /* ほかのページから #w3 などで来たときも、その欄を開く */
+  function openHash(){ var h=location.hash; if(!h) return; var d=document.querySelector(h);
+    if(d && d.tagName==='DETAILS'){ d.open=true; d.scrollIntoView(); } }
+  openHash(); window.addEventListener('hashchange',openHash);
+  /* 索引から飛んだら、その欄を開く */
+  document.querySelectorAll('.hunt a.hr').forEach(function(a){ a.addEventListener('click',function(){
+    var d=document.querySelector(a.getAttribute('href')); if(d && d.tagName==='DETAILS') d.open=true; }); });
+  /* 一度開いた品は薄く */
+  var KO='ult-opened', set={};
+  try{ (JSON.parse(localStorage.getItem(KO)||'[]')).forEach(function(u){ set[u]=1; }); }catch(e){}
+  function mark(){ document.querySelectorAll('.it[data-url]').forEach(function(li){ li.classList.toggle('opened',!!set[li.getAttribute('data-url')]); }); }
+  document.addEventListener('click',function(ev){ var li=ev.target.closest && ev.target.closest('.it[data-url]'); if(!li) return;
+    var u=li.getAttribute('data-url'); set[u]=1;
+    try{ var l=Object.keys(set); if(l.length>3000) l=l.slice(-3000); localStorage.setItem(KO,JSON.stringify(l)); }catch(e){}
+    setTimeout(mark,0); },true);
+  window.addEventListener('pageshow',mark); mark();
+})();
+"""
 
 
-def _fresh_block(watch_groups, site_names, day: date, meta: str, *, as_section=False) -> str:
-    """フォロー該当のうち最近見つかった品を写真で並べる枠。
+def _img_ok(url: str) -> bool:
+    """写真として出せる URL か。相対パスや「写真なし」の代わりの画像(noimage.gif 等)は外す。"""
+    return bool(url) and url.startswith("http") and "noimage" not in url.lower()
 
-    どれを「新着」として出すかはブラウザ側(_UNREAD_JS)が前回の閲覧日と比べて決める。
-    JavaScript が使えない環境では、最近見つかった品がそのまま全部見える。
-    as_section=True でページ途中の見出し(h2)として出す(ホーム用)。
+
+def _gid(i: int) -> str:
+    return f"w{i}"
+
+
+def _days(d: str, day: date) -> int | None:
+    if not d:
+        return None
+    try:
+        return (day - date.fromisoformat(d)).days
+    except ValueError:
+        return None
+
+
+def _item_row(it: Listing, *, label: str, seen: str, site_label: str, also: list, day: date) -> str:
+    """フォローの品の1行。写真・型番・品名・価格・サイト・見つけた日。
+    data-* は tools/watch_report.py が読む(見た目を変えても通知が壊れないように)。"""
+    e = html.escape
+    title = it.model or it.name
+    desc = " ".join(x for x in (it.maker, it.name if it.name != title else "") if x)
+    if _img_ok(it.image_url):
+        img = f'<img src="{e(it.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer">'
+    else:
+        img = f'<span class="noimg">{"PDF掲載" if it.site == "orix" else "写真なし"}</span>'
+    pv = it.price_value or 0
+    if it.price_value is not None:
+        price = f'<span class="itp">{e(_yen(it))}</span>'
+    else:
+        price = '<span class="itp ask">価格は問合せ</span>'
+    n = _days(seen, day)
+    found = (f'<span>{_md(seen)} に発見({n}日前)</span>' if n is not None
+             else '<span>記録を始める前から掲載</span>')
+    also_h = f'<span class="italso">{e("・".join(also))}にも当たる</span>' if also else ""
+    data = (f' data-key="{e(it.key())}" data-url="{e(it.url)}" data-group="{e(label)}"'
+            f' data-seen="{e(seen)}" data-price="{pv}" data-model="{e(title)}"'
+            f' data-maker="{e(desc)}" data-ptext="{e(_yen(it))}" data-site="{e(site_label)}"')
+    return (f'<li class="it"{data}>'
+            f'<a class="itph" href="{e(it.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">{img}</a>'
+            f'<div class="ittx"><a class="itm" href="{e(it.url)}" target="_blank" rel="noopener">{e(title)}</a>'
+            f'<span class="itn">{e(desc)}</span>{price}'
+            f'<span class="itmeta"><span>{e(site_label)}</span>{found}</span>{also_h}</div></li>')
+
+
+def _hunt(groups, site_names, day: date, *, with_sections: bool = True) -> str:
+    """「前回から何件」・探しものの索引・(必要なら)各欄 を返す。
+
+    複数のフォローに当たる品は、並びが上のフォロー(=重い方)の欄にだけ出し、
+    ほかの欄には「ほかの欄に出している品」として型番だけを置く。
     """
     e = html.escape
-    items, first_seen, new_keys, label_of = _flatten_watch(watch_groups)
-    since = (day - timedelta(days=FRESH_DAYS)).isoformat()
-    recent_since = (day - timedelta(days=RECENT_DAYS)).isoformat()
-    picks = _group_same([it for it in _by_first_seen(items, first_seen, new_keys)
-                         if first_seen.get(it.key(), "") >= since])[:FRESH_MAX]
-    btn = '<button class="btn" id="markread" type="button">すべて既読にする</button>'
-    out = [f'<section id="fresh" data-today="{day.isoformat()}" data-days="{FRESH_DAYS}">']
-    if as_section:
-        out.append('<div class="sec"><h2 id="fresh-h">最近見つかったフォロー該当</h2>'
-                   f'<span class="cnt">{e(meta)}</span><span class="sp"></span>{btn}</div>')
-    else:
-        out.append('<div class="hero"><div><h1 id="fresh-h">最近見つかったフォロー該当</h1>'
-                   f'<div class="meta">{meta}</div></div>{btn}</div>')
-    if picks:
-        out.append('<div class="g4">')
-        for it, n in picks:
-            seen = first_seen.get(it.key(), "")
-            out.append(_photo_card(it, site_label=site_names.get(it.site, it.site), seen=seen,
-                                   recent=seen >= recent_since,
-                                   tag=_short_label(label_of[it.key()]), n=n))
-        out.append("</div>")
-    else:
-        out.append('<div class="empty">最近見つかったフォロー該当はありません。</div>')
-    out.append("</section>")
+    order = lambda it, fs: (not fs.get(it.key()), _neg(fs.get(it.key(), "")))
+    placed, own, other = set(), [], []
+    labels_of = {}
+    for g in groups:
+        for it in g["items"]:
+            labels_of.setdefault(it.key(), []).append(g["label"])
+    for g in groups:
+        fs = g.get("first_seen", {})
+        mine = [it for it in g["items"] if it.key() not in placed]
+        placed |= {it.key() for it in mine}
+        own.append(sorted(mine, key=lambda it: order(it, fs)))
+        other.append([it for it in g["items"] if it.key() not in {x.key() for x in mine}])
+
+    out = [f'<p class="since" id="since" data-today="{day.isoformat()}"><span id="since-t">'
+           '最近見つかった品を確かめています</span>'
+           '<button type="button" id="markread" hidden>見たことにする</button></p>']
+    rows = []
+    for i, g in enumerate(groups):
+        fs = g.get("first_seen", {})
+        every = sorted(g["items"], key=lambda it: order(it, fs))
+        n = len(every)
+        pri = g.get("priority") or "rest"
+        newest = next((fs.get(it.key()) for it in every if fs.get(it.key())), "")
+        st = []
+        if pri == "top":
+            st.append("最優先・まだ出ていない" if n == 0 else "最優先")
+        else:
+            if g.get("note"):
+                st.append(g["note"])
+            st.append(f"最後に見つけた日 {_md(newest)}" if newest else ("まだ出ていない" if n == 0 else "見つけた日の記録なし"))
+        if pri == "top" and g.get("note"):
+            st.append(g["note"])
+        strip = "".join(
+            f'<i><img src="{e(it.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer"></i>'
+            for it in [x for x in every if _img_ok(x.image_url)][:3])
+        seens = " ".join(fs.get(it.key(), "") for it in every if fs.get(it.key()))
+        href = f"#{_gid(i)}" if with_sections else f"watch.html#{_gid(i)}"
+        rows.append(
+            f'<li class="p-{pri}{" zero" if n == 0 else ""}" data-seens="{seens}"><a class="hr" href="{href}">'
+            f'<span class="hn">{e(g["label"])}</span><span class="hc">{n}</span>'
+            f'<span class="hs">{"".join(f"<span>{e(x)}</span>" for x in st)}<b class="fresh" hidden></b></span>'
+            + (f'<span class="hp">{strip}</span>' if strip else "") + '</a></li>')
+    out.append('<ul class="hunt" aria-label="探しているもの">' + "".join(rows) + "</ul>")
+    if not with_sections:
+        return "\n".join(out)
+
+    out.append('<div class="sort" role="group" aria-label="並べ方">'
+               '<button type="button" id="by-new" aria-pressed="true">新しく見つけた順</button>'
+               '<button type="button" id="by-cheap" aria-pressed="false">安い順</button>'
+               '<button type="button" id="only-price" aria-pressed="false">価格が出ている品だけ</button></div>')
+    for i, g in enumerate(groups):
+        fs = g.get("first_seen", {})
+        mine, oth = own[i], other[i]
+        n = len(mine) + len(oth)
+        pri = g.get("priority") or "rest"
+        if n == 0:
+            body = ('<p class="hempty">いま掲載中の品はありません。13 サイトを毎朝見て、出た日に知らせます。<br>'
+                    f'<span>当てる語: {e("・".join(g.get("keywords_shown", [])))}</span></p>'
+                    if g.get("keywords_shown") else
+                    '<p class="hempty">いま掲載中の品はありません。13 サイトを毎朝見て、出た日に知らせます。</p>')
+        else:
+            body = ""
+            if mine:
+                body += '<ul class="items">' + "".join(
+                    _item_row(it, label=g["label"], seen=fs.get(it.key(), ""),
+                              site_label=site_names.get(it.site, it.site),
+                              also=[l for l in labels_of[it.key()] if l != g["label"]], day=day)
+                    for it in mine) + "</ul>"
+            if oth:
+                body += ('<p class="helse">ほかの欄に出している品: ' + "、".join(
+                    f'<a href="{e(it.url)}" target="_blank" rel="noopener">{e(it.model or it.name)}</a>'
+                    for it in oth) + "</p>")
+        openattr = "" if pri == "rest" else " open"
+        out.append(f'<details class="grp p-{pri}" id="{_gid(i)}"{openattr}><summary>'
+                   f'<span class="gt">{e(g["label"])}</span><span class="gc">{n}件</span></summary>{body}</details>')
     return "\n".join(out)
 
 
-def build_watch(groups, site_names, day: date) -> str:
-    """groups: [{"label", "items": [Listing], "new_keys": set, "first_seen": {key: date}}]"""
-    e = html.escape
-    items, _, _, _ = _flatten_watch(groups)
-    meta = (f"フォロー中 {len(items)}件 ・ {day:%Y年%m月%d日} 時点 ・ "
-            f"{len(site_names)}サイト横断")
-    out = [page_head("フォロー — 中古計測器トラッカー", active="watch")]
-    out.append(_fresh_block(groups, site_names, day, meta))
+def _hunt_foot() -> str:
+    return ('<div class="foot">used-listing-tracker — 自動生成</div>\n'
+            f"</div><script>{_LAYOUT_JS}{_HUNT_JS}</script></body></html>")
 
+
+def build_watch(groups, site_names, day: date) -> str:
+    """groups: [{"label", "items": [Listing], "new_keys": set, "first_seen": {key: date},
+                 "priority", "note"}]"""
+    items, _, _, _ = _flatten_watch(groups)
+    out = [page_head("フォロー — 中古計測器トラッカー", active="watch")]
+    out.append(f'<div class="hero"><div><h1>フォロー</h1><div class="meta">'
+               f'{day:%Y/%m/%d} 時点・{len(site_names)} サイト・フォローに当たる品 {len(items)} 件</div></div></div>')
     if not groups:
         out.append('<div class="empty">フォロー登録がありません。</div>')
     else:
-        links = []
-        for i, g in enumerate(groups):
-            n = len(g["items"])
-            cls = '' if n else ' class="z"'
-            links.append(f'<a href="#w{i}"{cls}>{e(g["label"])}<span class="n">{n}</span></a>')
-        out.append('<nav class="jump">' + "".join(links) + '</nav>')
-    for i, g in enumerate(groups):
-        first_seen = g.get("first_seen", {})
-        its = _by_first_seen(g["items"], first_seen, g["new_keys"])
-        out.append(f'<div class="sec" id="w{i}"><h2>{e(g["label"])}</h2>'
-                   f'<span class="cnt">{len(its)}件</span></div>')
-        if not its:
-            out.append('<div class="empty">まだ一致する在庫はありません。'
-                       '見つかり次第ここに表示されます。</div>')
-            continue
-        out.append('<div class="g5">')
-        out.extend(_photo_card(it, site_label=site_names.get(it.site, it.site),
-                               seen=first_seen.get(it.key(), ""), n=n)
-                   for it, n in _group_same(its))
-        out.append("</div>")
-
-    out.append(page_foot())
+        out.append(_hunt(groups, site_names, day))
+    out.append(_hunt_foot())
     return "\n".join(out)
 
 
 # ---- ホーム ------------------------------------------------------------------
 
-HOME_NEW_MAX = 10
-
-
-def _home_new_order(new_by_site, label_of):
-    """ホームの「今日の新着」の並び: フォロー該当を先に、残りはサイトを順に1件ずつ。
-    1サイトの大量入荷で他サイトの新着が枠から押し出されないようにする。"""
-    flat = [it for its in new_by_site.values() for it in its]
-    followed = [it for it in flat if it.key() in label_of]
-    queues = [[it for it in its if it.key() not in label_of] for its in new_by_site.values()]
-    rest = []
-    while any(queues):
-        for q in queues:
-            if q:
-                rest.append(q.pop(0))
-    return followed + rest
-
-
 def build_home(day: date, *, new_by_site=None, watch_groups=None,
                site_names=None, inventory_total=0, n_sites=0,
-               archive_rows_html="", last_updated="", new_total=None,
-               failed_sites=(), partial_sites=()) -> str:
-    """トップページ。上から 今日の新着(全サイト) → フォローの新着 → 最近の記録。
+               archive_rows_html="", last_updated="", new_total=None) -> str:
+    """トップページ。探しものの索引を最上段に置き、全サイトの新着は件数とリンクだけにする。
     new_total を渡すと在庫データ無しでも件数表示だけは正確にできる。"""
     e = html.escape
     site_names = site_names or {}
@@ -540,45 +695,23 @@ def build_home(day: date, *, new_by_site=None, watch_groups=None,
     watch_groups = watch_groups or []
     if new_total is None:
         new_total = sum(len(v) for v in new_by_site.values())
-    items, _, _, label_of = _flatten_watch(watch_groups)
+    items, _, _, _ = _flatten_watch(watch_groups)
 
     out = [page_head("中古計測器トラッカー", active="home")]
-    meta = (f"フォロー中 {len(items)}件 ・ 全在庫 {inventory_total:,}件"
-            f" ・ {n_sites}サイト{(' ・ 最終更新 ' + last_updated) if last_updated else ''}")
-    out.append(f'<div class="hero"><div><h1>今日の新着 <em>{new_total}件</em></h1>'
-               f'<div class="meta">{meta}</div></div></div>')
-
-    # 取得できなかった/一部だけのサイト(在庫数や新着が少なく見える理由)
-    warns = []
-    if failed_sites:
-        warns.append("取得できなかったサイト: "
-                     + "、".join(site_names.get(s, s) for s in failed_sites))
-    if partial_sites:
-        warns.append("一部しか取得できなかったサイト: "
-                     + "、".join(site_names.get(s, s) for s in partial_sites))
-    if warns:
-        out.append(f'<div class="warn">{e(" / ".join(warns))}(翌日の巡回で自動的に戻ります)</div>')
-
-    ordered = _home_new_order(new_by_site, label_of)
-    if ordered:
-        out.append('<div class="g5" style="margin-top:14px">')
-        out.extend(_photo_card(it, site_label=site_names.get(it.site, it.site),
-                               tag=_short_label(label_of[it.key()]) if it.key() in label_of else "",
-                               n=n)
-                   for it, n in _group_same(ordered)[:HOME_NEW_MAX])
-        out.append('</div>')
-        more = (f"すべての新着を見る({new_total}件) →" if new_total > HOME_NEW_MAX
-                else "サイト別の新着を見る →")
-        out.append(f'<a class="more" href="latest.html">{more}</a>')
-    elif new_total:
-        out.append('<a class="more" href="latest.html">新着を見る →</a>')
-    else:
-        out.append('<div class="empty">今日の新着はありませんでした。</div>')
-
+    meta = (f"{(last_updated.replace('-', '/') + ' に巡回・') if last_updated else ''}{n_sites} サイト・"
+            f"全在庫 {inventory_total:,} 件・フォローに当たる品 {len(items)} 件")
+    out.append(f'<div class="hero"><div><h1>中古計測器トラッカー</h1><div class="meta">{meta}</div></div></div>')
     if watch_groups:
-        out.append(_fresh_block(watch_groups, site_names, day,
-                                f"フォロー中 {len(items)}件", as_section=True))
-        out.append('<a class="more" href="watch.html">フォロー一覧へ →</a>')
+        out.append(_hunt(watch_groups, site_names, day, with_sections=False))
+
+    out.append('<div class="sec"><h2>今日の新着(全サイト)</h2>'
+               f'<span class="cnt">{new_total}件</span></div>')
+    if new_by_site:
+        parts = [f'{e(site_names.get(s, s))} {len(v)}件' for s, v in new_by_site.items() if v]
+        out.append('<p class="today">' + ("、".join(parts) if parts else "新着はありません") +
+                   '。フォローに当たらない品も含みます。<a href="latest.html">新着をすべて見る</a></p>')
+    else:
+        out.append('<p class="today"><a href="latest.html">新着をすべて見る</a></p>')
 
     if archive_rows_html:
         out.append('<div class="sec"><h2>最近の記録</h2></div>')
@@ -586,7 +719,7 @@ def build_home(day: date, *, new_by_site=None, watch_groups=None,
                    '<th style="text-align:right;">新着</th></tr>')
         out.append(archive_rows_html)
         out.append('</table>')
-        out.append('<a class="more" href="latest.html">過去の新着をすべて見る →</a>')
+        out.append('<a class="more" href="latest.html">過去の新着をすべて見る</a>')
 
-    out.append(page_foot())
+    out.append(_hunt_foot())
     return "\n".join(out)

@@ -461,7 +461,10 @@ def build_watch_groups(all_by_site, new_by_site):
                         seen.add(it.key())
                         matched.append(it)
         groups.append({"label": label, "items": matched,
-                       "new_keys": {k for k in new_keys}})
+                       "new_keys": {k for k in new_keys},
+                       # 表示の重さ(top=最優先 / key=重点 / 無し=そのほか)と一言の補足
+                       "priority": w.get("priority", ""), "note": w.get("note", ""),
+                       "keywords_shown": w.get("keywords", [])[:12]})
     _record_watch_seen(groups)
     return groups
 
@@ -571,12 +574,10 @@ def write_home(new_by_site=None, watch_groups=None, names=None,
     import datetime
     day = datetime.date.today()
     new_total = None
-    failed, partial = [], []
     if os.path.exists("data/summary.json"):
         try:
             s = json.load(open("data/summary.json", encoding="utf-8"))
             last_updated = last_updated or s.get("date", "")
-            failed, partial = s.get("errors", []), s.get("partial", [])
             if n_sites is None:
                 n_sites = len(s.get("per_site", {}))
             if new_by_site is None:
@@ -594,14 +595,14 @@ def write_home(new_by_site=None, watch_groups=None, names=None,
             new_total = sum(len(v) for v in new_by_site.values())
     if watch_groups is None:
         # 在庫データ無しの単体生成: ラベルだけ(該当0)でフォロー枠を出す
-        watch_groups = [{"label": w.get("label", ""), "items": [], "new_keys": set()}
+        watch_groups = [{"label": w.get("label", ""), "items": [], "new_keys": set(),
+                         "priority": w.get("priority", ""), "note": w.get("note", "")}
                         for w in load_watchlist()]
     out = notifier.build_home(
         day, new_by_site=new_by_site, watch_groups=watch_groups,
         site_names=names, inventory_total=inventory_total or 0,
         n_sites=n_sites or 0, archive_rows_html=_archive_rows_html(limit=10),
         last_updated=last_updated, new_total=new_total,
-        failed_sites=failed, partial_sites=partial,
     )
     with open("data/index.html", "w", encoding="utf-8") as f:
         f.write(out)
