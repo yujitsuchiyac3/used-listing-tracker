@@ -13,7 +13,7 @@ from typing import List
 
 from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 
-from .base import Listing, Scraper
+from .base import Listing, Scraper, split_maker_name_model
 
 warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 
@@ -98,9 +98,5 @@ class Tanaka3915Scraper(Scraper):
         # "【中古品】メーカー 機器名 型番 管理番号NNNNN" を分解
         t = re.sub(r"管理番号\s*[0-9A-Za-z\-]+", "", title)
         t = re.sub(r"^\s*【[^】]*】\s*", "", t).strip()
-        tokens = [x for x in re.split(r"[　\s]+", t) if x]
-        if len(tokens) >= 3:
-            return tokens[0], " ".join(tokens[1:-1]), tokens[-1]
-        if len(tokens) == 2:
-            return tokens[0], "", tokens[1]
-        return "", t, ""
+        # 型番が空白で分かれていることがある("SURFCOM-NEX-001 -DX-12")
+        return split_maker_name_model(re.split(r"[　\s]+", t))

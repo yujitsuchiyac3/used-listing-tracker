@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import dataclasses
 import hashlib
+import re
 import time
 from typing import Iterable, List, Optional
 
@@ -84,3 +85,63 @@ class Scraper:
     def fetch_listings(self) -> List[Listing]:
         """新着相当のリスティング一覧を取得して返す。サブクラスで実装。"""
         raise NotImplementedError
+
+
+# ---- タイトル文字列を メーカー / 名称 / 型番 に分ける(複数サイト共通) ----------
+
+_JA_RE = re.compile(r"[ぁ-んァ-ヶー一-龯々〆（）【】「」、。・]")
+# 先頭メーカー名に続くローマ字表記(Nikon, ANELVA, Taylor Hobson, scientific)。
+# 型番らしい語(数字・ハイフン入り、短い大文字)は含めない。
+_ROMAN_MAKER_RE = re.compile(r"^(?:[A-Z][a-z]+|[a-z]+|[A-Z]{4,})$")
+# 付属品の表記("TG付" "(NX-42WR付)")
+_ACCESSORY_RE = re.compile(r"^[（(]?.*付[)）]?$")
+
+
+def has_japanese(tok: str) -> bool:
+    return bool(_JA_RE.search(tok))
+
+
+def _maker_len(tokens: List[str]) -> int:
+    """先頭から何語がメーカー名か。先頭1語 + 続くローマ字表記の語。最後の1語は残す。"""
+    n = 1
+    while n < len(tokens) - 1 and _ROMAN_MAKER_RE.match(tokens[n]):
+        n += 1
+    return n
+
+
+def split_maker_model(tokens: List[str]):
+    """"メーカー [ローマ字表記] 型式…" の並び(名称なし)を (メーカー, 型番) に分ける。
+
+    1語だけのときは、数字を含めば型番、含まなければメーカー名とみなす。
+    """
+    tokens = [t for t in tokens if t]
+    if not tokens:
+        return "", ""
+    if len(tokens) == 1:
+        return ("", tokens[0]) if re.search(r"\d", tokens[0]) else (tokens[0], "")
+    k = _maker_len(tokens)
+    if k == len(tokens) - 1 and _ROMAN_MAKER_RE.match(tokens[-1]):
+        k = len(tokens)  # "三菱電機 Mitsubishi" のようにメーカー名だけ
+    return " ".join(tokens[:k]), " ".join(tokens[k:])
+
+
+def split_maker_name_model(tokens: List[str]):
+    """"メーカー [ローマ字表記] 名称… 型番…" の並びを (メーカー, 名称, 型番) に分ける。
+
+    型番は末尾から続く「漢字・かなを含まない語」すべて("SURFCOM-NEX-001 -DX-12" を
+    "-DX-12" だけにしない)。付属品の表記("TG付")は名称の末尾へ回す。
+    """
+    tokens = [t for t in tokens if t]
+    acc = [t for t in tokens if _ACCESSORY_RE.match(t)]
+    tokens = [t for t in tokens if not _ACCESSORY_RE.match(t)]
+    if not tokens:
+        return "", " ".join(acc), ""
+    if len(tokens) == 1:
+        return "", " ".join([tokens[0]] + acc), ""
+    k = _maker_len(tokens)
+    rest = tokens[k:]
+    j = len(rest)
+    while j > 0 and not has_japanese(rest[j - 1]):
+        j -= 1
+    name, model = rest[:j], rest[j:]
+    return " ".join(tokens[:k]), " ".join(name + acc), " ".join(model)
