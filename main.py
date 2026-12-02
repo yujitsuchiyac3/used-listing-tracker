@@ -452,7 +452,10 @@ def build_watch_groups(all_by_site, new_by_site):
                         seen.add(it.key())
                         matched.append(it)
         groups.append({"label": label, "items": matched,
-                       "new_keys": {k for k in new_keys}})
+                       "new_keys": {k for k in new_keys},
+                       # 表示の重さ(top=最優先 / key=重点 / 無し=そのほか)と一言の補足
+                       "priority": w.get("priority", ""), "note": w.get("note", ""),
+                       "keywords_shown": w.get("keywords", [])[:12]})
     _record_watch_seen(groups)
     return groups
 
@@ -583,7 +586,8 @@ def write_home(new_by_site=None, watch_groups=None, names=None,
             new_total = sum(len(v) for v in new_by_site.values())
     if watch_groups is None:
         # 在庫データ無しの単体生成: ラベルだけ(該当0)でフォロー枠を出す
-        watch_groups = [{"label": w.get("label", ""), "items": [], "new_keys": set()}
+        watch_groups = [{"label": w.get("label", ""), "items": [], "new_keys": set(),
+                         "priority": w.get("priority", ""), "note": w.get("note", "")}
                         for w in load_watchlist()]
     out = notifier.build_home(
         day, new_by_site=new_by_site, watch_groups=watch_groups,

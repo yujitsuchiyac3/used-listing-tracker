@@ -1,10 +1,11 @@
 name: daily-listing-html
 
-# 1日1回(JST 8:03 = UTC 23:03)にクロールしてHTMLを生成・コミットする。
-# メール送信はしないため Secrets は不要。手動実行(force_all)も可。
+# 1日1回(JST 4:17 = UTC 19:17)にクロールしてHTMLを生成・コミットする。
+# GitHub の定期実行は混む時間帯に数時間遅れる(UTC 23:03 指定で 2026-11 は 3〜13 時間遅れた)ため、
+# 混みにくい時刻・半端な分にずらしてある。メール送信はしないため Secrets は不要。手動実行(force_all)も可。
 on:
   schedule:
-    - cron: "3 23 * * *"
+    - cron: "17 19 * * *"
   workflow_dispatch:
     inputs:
       force_all:
@@ -22,6 +23,9 @@ concurrency:
 jobs:
   crawl-and-generate:
     runs-on: ubuntu-latest
+    env:
+      # 見つけた日・アーカイブの日付を日本時間にする(UTC だと早朝の巡回が前日扱いになる)
+      TZ: Asia/Tokyo
     steps:
       - uses: actions/checkout@v4
 
@@ -47,6 +51,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "変更なし"
           else
-            git commit -m "chore: daily HTML update ($(date -u +%Y-%m-%d))"
+            git commit -m "chore: daily HTML update ($(date +%Y-%m-%d))"
             git push
           fi
