@@ -88,11 +88,13 @@ def run(send: bool = False, force_all: bool = False) -> int:
     snap = storage.Snapshot()
     prev_state = snap.load()
     new_state = dict(prev_state)
+    gone = storage.load_gone()
 
     names = {}
     new_by_site = {}
     all_by_site = {}   # 全在庫(catalog用)
     errors = {}
+    partial = []       # 一部しか取れなかったサイト
 
     for scraper, fetch, enrich in _site_jobs():
         site = scraper.site
@@ -106,15 +108,20 @@ def run(send: bool = False, force_all: bool = False) -> int:
             continue
 
         all_by_site[site] = listings
+        site_gone = dict(gone.get(site, {}))  # 新着判定用(下で更新する前の状態)
         # 今回分でスナップショット更新(初回はベースライン化)。
         # 一部しか取れなかった日は前回分に足すだけにし、翌日に全件が戻ったとき
         # 過去在庫が新着扱いになるのを防ぐ。
         cur_state = storage.build_state_for_site(listings)
+        if scraper.partial:
+            partial.append(site)
         if scraper.partial and site in prev_state:
             print(f"[WARN] {site}: 一部のみ取得({len(listings)}件)。スナップショットは前回分を保持",
                   file=sys.stderr)
             new_state[site] = {**prev_state[site], **cur_state}
         else:
+            if site in prev_state:
+                storage.update_gone(gone, site, prev_state[site], cur_state, day.isoformat())
             new_state[site] = cur_state
 
         if force_all:
@@ -125,7 +132,7 @@ def run(send: bool = False, force_all: bool = False) -> int:
             window = scraper.new_window_uids
             candidates = (listings if window is None
                           else [it for it in listings if it.uid in window])
-            new_items = storage.diff_new(prev_state, site, candidates)
+            new_items = storage.diff_new(prev_state, site, candidates, site_gone)
 
         # 新着のみ詳細補完
         if enrich:
@@ -173,6 +180,7 @@ def run(send: bool = False, force_all: bool = False) -> int:
         "watch_total": watch_total,
         "per_site": {names.get(s, s): len(v) for s, v in new_by_site.items()},
         "errors": list(errors.keys()),
+        "partial": partial,
     }
     with open("data/summary.json", "w", encoding="utf-8") as f:
         _json.dump(summary, f, ensure_ascii=False, indent=2)
@@ -199,6 +207,7 @@ def run(send: bool = False, force_all: bool = False) -> int:
         print("HTML を data/latest.html と data/archive/ に出力しました")
 
     snap.save(new_state)
+    storage.save_gone(gone)
     return 0
 
 

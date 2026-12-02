@@ -32,20 +32,63 @@ class Snapshot:
 
 
 def diff_new(prev: Dict[str, Dict[str, str]], site: str,
-             listings: List[Listing]) -> List[Listing]:
+             listings: List[Listing], gone: Dict[str, str] = None) -> List[Listing]:
     """前回スナップショットに無い uid のリスティングだけ返す。
 
     前回その site の記録が全く無い(初回)場合は、誤って大量通知しないよう
     「新着なし」とみなす(=今回分を基準スナップショットとして記録するだけ)。
+    gone: 最近一覧から消えた uid({uid: 日付})。戻ってきても新着にしない。
     """
     prev_site = prev.get(site)
     if prev_site is None:
         return []  # 初回はベースライン作成のみ
-    return [it for it in listings if it.uid not in prev_site]
+    gone = gone or {}
+    return [it for it in listings if it.uid not in prev_site and it.uid not in gone]
 
 
 def build_state_for_site(listings: List[Listing]) -> Dict[str, str]:
     return {it.uid: it.fingerprint() for it in listings}
+
+
+# ---- 一覧から消えた品の記憶(再出現を新着扱いしないため) ----------------------
+#
+# 「新着N件」だけを見るサイト(タナカ等)では境目の品が出入りし、全件巡回のサイトでも
+# 一時的に一覧から外れる品がある。消えた uid を一定期間覚えておき、戻ってきても新着にしない。
+
+GONE_PATH = "data/gone.json"
+GONE_KEEP_DAYS = 60
+
+
+def load_gone(path: str = GONE_PATH) -> Dict[str, Dict[str, str]]:
+    """{site: {uid: "消えた日 YYYY-MM-DD"}}。"""
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def save_gone(gone: Dict[str, Dict[str, str]], path: str = GONE_PATH) -> None:
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(gone, f, ensure_ascii=False, indent=1, sort_keys=True)
+
+
+def update_gone(gone: Dict[str, Dict[str, str]], site: str, prev_site: Dict[str, str],
+                cur_site: Dict[str, str], today: str) -> None:
+    """前回あって今回無い uid を記録し、今回ある uid は消す。古い記録は捨てる。"""
+    g = gone.setdefault(site, {})
+    for uid in prev_site:
+        if uid not in cur_site:
+            g.setdefault(uid, today)
+    for uid in cur_site:
+        g.pop(uid, None)
+    from datetime import date, timedelta
+    limit = (date.fromisoformat(today) - timedelta(days=GONE_KEEP_DAYS)).isoformat()
+    for uid in [u for u, d in g.items() if d < limit]:
+        del g[uid]
 
 
 # ---- フォロー該当品の「初めて見つけた日」 ------------------------------------

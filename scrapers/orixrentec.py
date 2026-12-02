@@ -72,6 +72,9 @@ class OrixRentecScraper(Scraper):
                     return href if href.startswith("http") else NEWS_BASE + href
         except Exception:
             pass
+        import sys
+        print(f"[WARN] orix: 新着情報から「{TOPIC_KEYWORD}」が見つからず固定ページを使用"
+              f"({FALLBACK_DETAIL})。リストの更新を取りこぼしている可能性あり", file=sys.stderr)
         return FALLBACK_DETAIL
 
     def _extract_pdf_links(self, detail_url: str):

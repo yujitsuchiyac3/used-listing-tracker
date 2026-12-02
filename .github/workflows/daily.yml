@@ -27,30 +27,47 @@ jobs:
       # 見つけた日・アーカイブの日付を日本時間にする(UTC だと早朝の巡回が前日扱いになる)
       TZ: Asia/Tokyo
     steps:
+      # 待たされた予備実行が古いコミットを取らないよう、常に main の最新を取る
       - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Skip if today's run is already done
+        id: guard
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ -f data/summary.json ] \
+             && grep -q "\"date\": \"$(date +%F)\"" data/summary.json; then
+            echo "本日($(date +%F))分は実行済みのためスキップ"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/setup-python@v5
+        if: steps.guard.outputs.skip != 'true'
         with:
           python-version: "3.11"
           cache: pip
 
       - name: Install dependencies
+        if: steps.guard.outputs.skip != 'true'
         run: pip install -r requirements.txt
 
       - name: Crawl and generate HTML
+        if: steps.guard.outputs.skip != 'true'
         run: |
           ARGS=""
           [ "${{ inputs.force_all }}" = "true" ] && ARGS="--force-all"
           python3 main.py $ARGS
 
       - name: Commit generated HTML and snapshot
+        if: steps.guard.outputs.skip != 'true'
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/latest.html data/catalog.html data/index.html data/watch.html data/watch_seen.json data/new_today.json data/summary.json data/state.json data/history.json data/trends.html data/archive || true
+          git add data/latest.html data/catalog.html data/index.html data/watch.html data/watch_seen.json data/new_today.json data/summary.json data/state.json data/history.json data/trends.html data/gone.json data/archive || true
           if git diff --cached --quiet; then
             echo "変更なし"
           else
             git commit -m "chore: daily HTML update ($(date +%Y-%m-%d))"
+            git pull --rebase origin main
             git push
           fi
