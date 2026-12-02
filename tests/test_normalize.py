@@ -86,5 +86,14 @@ class SokunoSoldOutTest(unittest.TestCase):
         self.assertEqual(sc.sold_out_uids, {"000000001187"})
 
 
+class KeywordHitTest(unittest.TestCase):
+    def test_digit_keyword_not_inside_longer_number(self):
+        from main import _kw_hit
+        self.assertFalse(_kw_hit("6244", norm("7019 プローブ電源 横河計測 171126244")))
+        self.assertTrue(_kw_hit("6240", norm("R6240A DCV・A発生器")))
+        self.assertTrue(_kw_hit("6240", norm("6240B")))
+        self.assertTrue(_kw_hit("smu", norm("E5281B (MPSMU)")))
+
+
 if __name__ == "__main__":
     unittest.main()
