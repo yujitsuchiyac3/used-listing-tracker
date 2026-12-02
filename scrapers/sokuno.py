@@ -14,7 +14,7 @@ from typing import List, Optional, Tuple
 
 from bs4 import BeautifulSoup
 
-from .base import Listing, Scraper
+from .base import Listing, Scraper, has_japanese
 
 CHU_ALL = "https://www.techeyes-sokuno.com/shopbrand/ct-CHU_ALL"
 
@@ -109,9 +109,14 @@ class SokunoScraper(Scraper):
         if maker and s.startswith(maker):
             s = s[len(maker):]
         s = s.strip("　 ")
+        # 並びは「型番　名称」と「名称　型番」の両方がある。全角スペースで区切った中から
+        # 漢字・かなを含まない区切りを型番にする("デジタルマルチメータ　7555 01-1-M/C1")。
+        segs = [x.strip() for x in s.split("　") if x.strip()]
+        for i, seg in enumerate(segs):
+            if not has_japanese(seg) and re.search(r"[0-9A-Za-z]", seg):
+                return seg, "　".join(segs[:i] + segs[i + 1:])
         parts = re.split(r"[　\s]+", s, maxsplit=1)
-        model = parts[0] if parts else ""
-        return model, s
+        return (parts[0] if parts else ""), s
 
     @staticmethod
     def _parse_price(text: str) -> Optional[int]:

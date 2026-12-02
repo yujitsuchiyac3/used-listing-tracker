@@ -65,7 +65,7 @@ class UsedLabScraper(Scraper):
                 url=url,
                 maker=maker,
                 model=model,
-                name=title,           # 書式が一定でないためタイトル全文を保持
+                name=self._strip_serial(title),  # 書式が一定でないためタイトルを保持(製造番号は除く)
                 spec="",
                 price="",
                 price_value=None,
@@ -94,6 +94,15 @@ class UsedLabScraper(Scraper):
             mk, _nm, md = self._parse_title(h1.get_text(" ", strip=True))
             item.maker = item.maker or mk
             item.model = item.model or md
+
+    @staticmethod
+    def _strip_serial(title: str) -> str:
+        """末尾の製造番号("3436A02054" "171126244")を外す。番号の数字が型番キーワードに当たるため。"""
+        segs = [x for x in title.split("　") if x.strip()]
+        if len(segs) >= 2 and re.fullmatch(r"[0-9A-Z\-]{6,}", segs[-1].strip()) \
+                and re.search(r"\d", segs[-1]):
+            segs = segs[:-1]
+        return "　".join(segs)
 
     @staticmethod
     def _slug(url: str) -> str:

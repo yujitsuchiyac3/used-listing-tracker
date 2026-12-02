@@ -100,7 +100,7 @@ class EhiScraper(Scraper):
     @staticmethod
     def _clean_name(title: str, maker: str) -> str:
         # "4520【KUBOTA】アングルローター　型番：RA-5" -> "アングルローター"
-        s = re.sub(r"^\d+\s*", "", title)
+        s = re.sub(r"^\d+(?:-\d+)?\s*", "", title)   # 管理番号("4520" "4520-2")
         s = re.sub(r"【[^】]*】", "", s)
         s = re.sub(r"[　\s]*型番[:：].*$", "", s)
         return s.strip("　 ")

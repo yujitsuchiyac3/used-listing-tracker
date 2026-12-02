@@ -15,7 +15,7 @@ from typing import List, Optional
 
 from bs4 import BeautifulSoup
 
-from .base import Listing, Scraper
+from .base import Listing, Scraper, split_maker_model
 
 
 class ChukoichiScraper(Scraper):
@@ -136,10 +136,9 @@ class ChukoichiScraper(Scraper):
         分割を誤ってもフォロー判定は全フィールド連結で行うため影響はなく、
         新着分は詳細ページの仕様表で上書きされる。
         """
-        parts = sub.split()
-        if len(parts) >= 2:
-            return " ".join(parts[:-1]), parts[-1]
-        return "", sub
+        # メーカー名の後にローマ字表記が続き、型式は空白を含むことがある
+        # ("アネルバ ANELVA CAP-120 Mark II")。型式が無くメーカー名だけの品もある。
+        return split_maker_model(sub.split())
 
     @staticmethod
     def _text(node) -> str:

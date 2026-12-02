@@ -13,7 +13,7 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
-from .base import Listing, Scraper
+from .base import Listing, Scraper, split_maker_name_model
 
 LIST_POST_URL = "https://www.keisokuki-land.com/SHOP/319016/t01/list.html"
 ITEM_URL = "https://www.keisokuki-land.com/SHOP/{uid}.html"
@@ -64,12 +64,14 @@ class KeisokukiScraper(Scraper):
     def _parse_list_page(self, soup: BeautifulSoup) -> List[Listing]:
         items: List[Listing] = []
         for sec in soup.select("section.column4"):
-            link = sec.find("a", href=re.compile(r"/SHOP/UKK-\d+\.html"))
-            if not link:
+            links = sec.find_all("a", href=re.compile(r"/SHOP/UKK-\d+\.html"))
+            if not links:
                 continue
+            link = links[0]
             m = re.search(r"(UKK-\d+)", link["href"])
             uid = m.group(1) if m else link["href"]
-            title = link.get("title") or link.get_text(" ", strip=True)
+            # 画像のリンクは文字が「商品画像」だけなので、いちばん長いタイトルを使う
+            title = max(((a.get("title") or a.get_text(" ", strip=True)) for a in links), key=len)
 
             maker, name, model = self._parse_title(title)
 
@@ -109,14 +111,10 @@ class KeisokukiScraper(Scraper):
     @staticmethod
     def _parse_title(title: str):
         # "中古 メーカー 機器名 型番 (管理番号：UKK-xxxx)" を分解
-        t = re.sub(r"[（(]管理番号[^）)]*[）)]", "", title).strip()
+        t = re.sub(r"[（(]管理番号[^）)]*[）)]", "", title)
+        t = re.sub(r"[（(]UKK-\d+[）)]", "", t).strip()   # "(UKK-11914)" だけの表記もある
         t = re.sub(r"^\s*中古\s*", "", t)
-        tokens = [x for x in re.split(r"[　\s]+", t) if x]
-        if len(tokens) >= 3:
-            return tokens[0], " ".join(tokens[1:-1]), tokens[-1]
-        if len(tokens) == 2:
-            return tokens[0], "", tokens[1]
-        return "", t, ""
+        return split_maker_name_model(re.split(r"[　\s]+", t))
 
     @staticmethod
     def _parse_price(text: str) -> Optional[int]:
