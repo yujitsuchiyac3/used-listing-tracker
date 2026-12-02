@@ -426,6 +426,17 @@ def normalize_for_match(s: str) -> str:
     return s.lower()
 
 
+def _kw_hit(kw: str, hay: str) -> bool:
+    """キーワードが対象文字列に含まれるか。
+
+    数字だけのキーワード(6146, 2611 など型番)は、前後に数字が続く所では当てない。
+    管理番号 "171126244" の中の "6244" に当たるのを防ぐ。"R6240A" や "6240B" には当たる。
+    """
+    if kw.isdigit():
+        return re.search(rf"(?<!\d){kw}(?!\d)", hay) is not None
+    return kw in hay
+
+
 def build_watch_groups(all_by_site, new_by_site):
     """フォローのキーワードに一致する在庫を全サイト横断で集める。
 
@@ -456,7 +467,7 @@ def build_watch_groups(all_by_site, new_by_site):
                 continue
             for it in items:
                 hay = normalize_for_match(" ".join([it.maker, it.model, it.name, it.spec]))
-                if any(k in hay for k in kws) and not any(x in hay for x in excludes):
+                if any(_kw_hit(k, hay) for k in kws) and not any(x in hay for x in excludes):
                     if it.key() not in seen:
                         seen.add(it.key())
                         matched.append(it)
