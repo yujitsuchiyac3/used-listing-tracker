@@ -1,0 +1,276 @@
+<!doctype html><html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700;900&family=Barlow+Condensed:wght@600&display=swap">
+<title>最新の新着 — 中古計測器トラッカー</title>
+<style>
+:root{
+  --bg:#f6f7f9; --ink:#121418; --sub:#5b616b; --faint:#9aa0a8; --line:#cfd3da; --well:#e4e7ec;
+  --hot:#2346d6; --link:#2346d6; --head:#eceef2;
+  --f-index:"Zen Kaku Gothic New","Hiragino Sans",sans-serif;
+  --f-num:"Barlow Condensed","Arial Narrow",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#111317; --ink:#e9ebef; --sub:#a0a7b1; --faint:#666d77; --line:#2c3038; --well:#1f2228;
+    --hot:#8fa6ff; --link:#8fa6ff; --head:#1a1d22; color-scheme:dark; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP',Meiryo,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px 48px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top-in{max-width:1240px;margin:0 auto;padding:14px 28px;display:flex;flex-wrap:wrap;
+  align-items:baseline;gap:6px 28px}
+.brand{font-weight:700;font-size:16px;letter-spacing:.03em}
+.nav{display:flex;gap:20px;font-size:13px;color:var(--sub);overflow-x:auto;white-space:nowrap}
+.nav a.on{color:var(--ink);font-weight:700}
+.nav a:hover{color:var(--ink)}
+.hero{margin:24px 0 14px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.hero h1{margin:0;font-size:22px;line-height:1.35}
+.hero{flex-wrap:wrap}.hero > .meta{flex-basis:100%;margin-top:-10px}
+.hero h1 em{font-style:normal;color:var(--hot)}
+.meta{color:var(--sub);font-size:12.5px;margin-top:2px}
+.btn{border:1px solid var(--ink);background:none;color:var(--ink);padding:6px 14px;font:inherit;
+  font-size:13px;border-radius:2px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.sec{margin:40px 0 12px;padding-top:14px;border-top:1px solid var(--line);
+  display:flex;align-items:baseline;gap:10px}
+.sec h2{margin:0;font-size:15px}
+.sec .cnt{color:var(--sub);font-size:12px}
+.sec .cnt b{color:var(--hot)}
+.sec .rule{display:none}
+.hero + .sec{margin-top:18px}
+.sec[id]{scroll-margin-top:calc(var(--toph,0px) + var(--jumph,0px) + 8px)}
+.jump{position:sticky;top:var(--toph,0px);z-index:4;background:var(--bg);
+  display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 0;padding:8px 0;
+  border-bottom:1px solid var(--line);font-size:12.5px}
+.jump a{white-space:nowrap}
+.jump + .sec{border-top:0;margin-top:22px}
+.jump a:hover{text-decoration:underline}
+.jump .n{color:var(--sub);margin-left:3px}
+.jump .nw{color:var(--hot);font-weight:700;margin-left:3px}
+.jump a.z{color:var(--sub)}
+.g4,.g5{display:grid;gap:24px 20px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 16px}
+.pc{display:block;min-width:0}
+.ph{position:relative;display:block;aspect-ratio:4/3;background:var(--well);overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.pc:hover .ph img{transform:scale(1.03)}
+.noimg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;padding:10px;color:var(--sub);font-size:11px;letter-spacing:.08em}
+.noimg b{font-size:22px;color:var(--ink);letter-spacing:0;margin-bottom:4px;word-break:break-all;line-height:1.15}
+.g5 .noimg b{font-size:17px}
+.new{display:none;position:absolute;left:0;top:0;background:var(--hot);color:#fff;
+  font-size:12px;font-weight:700;padding:3px 9px}
+.pc.unread .new{display:block}
+.opened{display:none;position:absolute;right:0;top:0;background:rgba(0,0,0,.6);color:#fff;
+  font-size:11px;padding:2px 8px}
+.pc.seen .opened{display:block}
+.pc.seen .ph img,.pc.seen .noimg{opacity:.55}
+.pc.seen .mdl{color:var(--sub)}
+.tag{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.62);color:#fff;
+  font-size:11px;padding:2px 8px;max-width:calc(100% - 16px);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag.dt{right:auto;left:8px;background:rgba(0,0,0,.5)}
+.pc.unread .tag.dt{display:none}
+.cap{padding:8px 1px 0}
+.mdl{font-weight:700;font-size:15px;line-height:1.3;word-break:break-word;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.g5 .mdl{font-size:13.5px}
+.pc:hover .mdl{color:var(--link);text-decoration:underline}
+.sub{color:var(--sub);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:2px}
+.row .sub{flex:0 1 auto;text-align:right}
+.pr{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pr.ask{font-weight:400;color:var(--sub);font-size:12.5px}
+#fresh.has .pc:not(.unread){display:none}
+#fresh:not(.has) .g4 .pc:nth-child(n+9){display:none}
+.empty{border:1px dashed var(--line);padding:24px;text-align:center;color:var(--sub)}
+.more{display:inline-block;margin:12px 0 0;font-size:13px;color:var(--link)}
+.more:hover{text-decoration:underline}
+.summary{color:var(--sub);font-size:12.5px;margin:-6px 0 0}
+.summary b{color:var(--ink);font-weight:600}
+table.tb{border-collapse:collapse;width:100%;font-size:13px}
+table.tb th,table.tb td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left}
+table.tb th{background:var(--head);font-weight:700}
+table.tb a{color:var(--link)}
+.hot{background:var(--head);font-weight:700}
+.muted{color:var(--sub)}
+.scroll{overflow-x:auto}
+.foot{margin-top:40px;color:var(--sub);font-size:11px;text-align:center}
+/* フォローの索引: 探しものの名前を大きく、件数を右に大きな数字で。目立たせるのはここだけ */
+.since{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:20px 0 16px;font-size:14px;color:var(--sub)}
+.since b{color:var(--ink)}
+.since button{font:inherit;font-size:13px;background:none;border:0;padding:0;color:var(--link);cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px}
+.hunt{list-style:none;margin:0 0 40px;padding:0;border-top:2px solid var(--ink)}
+.hunt a.hr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"hn hc" "hs hs" "hp hp";
+  column-gap:16px;padding:14px 0 16px;border-bottom:1px solid var(--line)}
+.hn{grid-area:hn;font:900 clamp(22px,5.6vw,34px)/1.18 var(--f-index);letter-spacing:-.01em;
+  word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.hc{grid-area:hc;font:600 clamp(30px,7vw,44px)/1 var(--f-num);color:var(--hot);text-align:right;
+  font-variant-numeric:tabular-nums;align-self:start}
+.hunt li.p-rest .hn{font-weight:700;font-size:clamp(18px,4.2vw,24px)}
+.hunt li.p-rest .hc{font-size:clamp(24px,5.4vw,32px)}
+.hunt li.zero .hn,.hunt li.zero .hc{color:var(--faint)}
+.hs{grid-area:hs;font-size:13px;color:var(--sub);margin-top:4px;display:flex;flex-wrap:wrap;gap:0 14px}
+.hs span{white-space:nowrap}
+.hunt li.p-top .hs{color:var(--hot);font-weight:700}
+.hs .fresh{color:var(--hot);font-weight:700}
+.hp{grid-area:hp;display:flex;gap:6px;margin-top:10px}
+.hp i{display:block;width:76px;max-width:30%;aspect-ratio:4/3;overflow:hidden;background:var(--well)}
+.hp img{width:100%;height:100%;object-fit:cover;display:block}
+.hunt li.p-rest .hp i{width:56px}
+.hunt a.hr:hover .hn{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.sort{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin:0 0 6px}
+.sort button{font:inherit;background:none;border:0;padding:4px 0;color:var(--sub);cursor:pointer;border-bottom:2px solid transparent}
+.sort button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+details.grp{border-top:2px solid var(--ink);margin-top:28px}
+details.grp summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:12px;padding:12px 0 14px}
+details.grp summary::-webkit-details-marker{display:none}
+.gt{font:900 22px/1.25 var(--f-index)}
+details.grp.p-rest .gt{font-weight:700;font-size:19px}
+.gc{font:600 20px/1 var(--f-num);color:var(--hot)}
+details.grp summary::after{content:"開く";margin-left:auto;font-size:12.5px;color:var(--sub)}
+details.grp[open] summary::after{content:"閉じる"}
+details.grp[id]{scroll-margin-top:calc(var(--toph,0px) + 8px)}
+.items{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;column-gap:32px}
+@media (min-width:780px){.items{grid-template-columns:1fr 1fr}}
+.it{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.it.off{display:none}
+.itph{display:block;aspect-ratio:4/3;max-width:100%;background:var(--well);overflow:hidden;position:relative}
+.itph img{width:100%;height:100%;object-fit:cover;display:block}
+.itph .noimg{font-size:11px;letter-spacing:0}
+.ittx{display:flex;flex-direction:column;gap:1px;min-width:0}
+.itm{font:600 22px/1.1 var(--f-num);letter-spacing:.01em;overflow-wrap:anywhere}
+.itm:hover{text-decoration:underline;text-underline-offset:3px}
+.itn{font-size:13.5px;overflow-wrap:anywhere}
+.itp{font:600 20px/1.3 var(--f-num);font-variant-numeric:tabular-nums;margin-top:2px}
+.itp.ask{font-family:inherit;font-weight:400;font-size:13px;line-height:1.6;color:var(--sub)}
+.itmeta{display:flex;flex-wrap:wrap;gap:0 12px;font-size:12px;color:var(--sub)}
+.italso{font-size:12px;color:var(--sub)}
+.it.fresh .itmeta span:last-child{color:var(--hot);font-weight:700}
+.it.opened .itm{color:var(--sub)}
+.it.opened .itph img{opacity:.6}
+.hempty{margin:0 0 8px;color:var(--sub);max-width:40em}
+.hempty span{font-size:13px}
+.helse{font-size:13px;color:var(--sub);margin:10px 0 0}
+.helse a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.today{font-size:13.5px;color:var(--sub);margin:0}
+.today a{color:var(--link)}
+@media (max-width:1000px){.g4{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g5{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:700px){
+  .wrap{padding:0 14px 40px}.top{position:static}.top-in{padding:10px 14px}
+  .g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+  .hero{flex-direction:column;align-items:flex-start}.hero h1{font-size:19px}
+  .jump{flex-wrap:nowrap;overflow-x:auto}
+  .row{flex-direction:column;align-items:flex-start;gap:0}.row .sub{text-align:left;max-width:100%}
+}
+</style>
+</head><body>
+<div class="top"><div class="top-in">
+<a class="brand" href="../index.html">中古計測器トラッカー</a>
+<nav class="nav">
+<a href="../index.html">ホーム</a>
+<a class="on" href="../latest.html">新着</a>
+<a href="../watch.html">フォロー</a>
+<a href="../catalog.html">全在庫</a>
+<a href="../trends.html">傾向</a>
+</nav></div></div>
+<div class="wrap">
+
+<div class="hero"><div><h1>新着 26件</h1><div class="meta">2026年12月08日 ・ 5サイトで新着</div></div></div>
+<div class="sec"><h2>オルティカ (OrutiKA)</h2><span class="cnt">14件</span></div>
+<div class="g5">
+<a class="pc" href="https://orutika.com/product/0023865/" target="_blank" rel="noopener" title="34401A / 外観[3] (1.美品 2.良好 3.目立つ傷なし 6.傷あり) / 付属:3P AC電源コード / マニュアルはメーカーウェブサイトにてダウンロードできます。"><span class="ph"><img src="https://orutika.com/wp/wp-content/uploads/product/023865/1-1-300x225.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">34401A</div><div class="sub">キーサイトテクノロジー (HP) デジタルマルチメータ</div><div class="row"><span class="pr">¥55,000</span><span class="sub"></span></div></div></a>
+<a class="pc" href="https://orutika.com/product/0023864/" target="_blank" rel="noopener" title="34410A / 外観[3] (1.美品 2.良好 3.目立つ傷なし 4.傷あり) / 付属:3P AC電源コード / マニュアルはメーカーウェブサイトにてダウンロードできます。"><span class="ph"><img src="https://orutika.com/wp/wp-content/uploads/product/023864/1-1-300x225.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">34410A</div><div class="sub">キーサイトテクノロジー (アジレント) デジタルマルチメータ</div><div class="row"><span class="pr">¥99,000</span><span class="sub"></span></div></div></a>
+<a class="pc" href="https://orutika.com/product/0023856/" target="_blank" rel="noopener" title="437B / 外観[3] (1.美品 2.良好 3.目立つ傷なし 4.傷あり) / 付属:3P AC電源コード センサーケーブル11730A(1.5m)"><span class="ph"><img src="https://orutika.com/wp/wp-content/uploads/product/023856/1-1-300x225.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">437B</div><div class="sub">キーサイトテクノロジー (HP) パワーメータ</div><div class="row"><span class="pr">¥49,500</span><span class="sub"></span></div></div></a>
+<a class="pc" href="https://orutika.com/product/0023860/" target="_blank" rel="noopener" title="87106-60009 / 外観[3] (1.美品 2.良好 3.目立つ傷なし 4.傷あり) / 付属:16芯カラーフラットケーブル 60cm 16PIN DINコネクタ(メス)ケーブル接続タイプ"><span class="ph"><img src="https://orutika.com/wp/wp-content/uploads/product/023860/1-1-300x225.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">87106-60009</div><div class="sub">キーサイトテクノロジー (アジレント) コアキシャルSP6T マルチポートスイッチ</div><div class="row"><span class="pr">¥55,000</span><span class="sub"></span></div></div></a>
+<a class="pc" href="https://orutika.com/product/0023861/" target="_blank" rel="noopener" title="87106-60009 / 外観[3] (1.美品 2.良好 3.目立つ傷なし 4.傷あり) / 付属:16芯カラーフラットケーブル 60cm 16PIN DINコネクタ(メス)ケーブル接続タイプ"><span class="ph"><img src="https://orutika.com/wp/wp-content/uploads/product/023861/1-1-300x225.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">87106-60009</div><div class="sub">キーサイトテクノロジー (アジレント) コアキシャルSP6T マルチポートスイッチ</div><div class="row"><span class="pr">¥55,000</span><span class="sub"></span></div></div></a>
+<a class="pc" href="https://orutika.com/product/0023855/" target="_blank" rel="noopener" title="8903B / 外観[3] (1.美品 2.良好 3.目立つ傷なし 6.傷あり) / 付属:3P AC電源コード"><span class="ph"><img src="https://orutika.com/wp/wp-content/uploads/product/023855/1-1-300x225.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">8903B</div><div class="sub">キーサイトテクノロジー (HP) オーディオアナライザ</div><div class="row"><span class="pr">¥143,000</span><span class="sub"></span></div></div></a>
+<a class="pc" href="https://orutika.com/product/0023869/" target="_blank" rel="noopener" title="DS3204 / 外観[3] (1.美品 2.良好 3.目立つ傷なし 4.傷あり) / 付属:ACアダプター(3P電源コード) USB TypeA-USB3.0 TypeBケーブル プロテクトキー(X341893-2) DS-3000音響振動解析ソフトウェア(CD-ROM)"><span class="ph"><img src="https://orutika.com/wp/wp-content/uploads/product/023869/1-1-300x225.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">DS3204</div><div class="sub">小野測器 マルチチャンネル データステーション</div><div class="row"><span class="pr">¥506,000</span><span class="sub"></span></div></div></a>
+<a class="pc" href="https://orutika.com/product/0023867/" target="_blank" rel="noopener" title="E3633A / 外観[3] (1.美品 2.良好 3.目立つ傷なし 4.傷あり) / 付属:3P AC電源コード / マニュアルはメーカーウェブサイトにてダウンロードできます。"><span class="ph"><img src="https://orutika.com/wp/wp-content/uploads/product/023867/1-1-300x225.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">E3633A</div><div class="sub">キーサイトテクノロジー (アジレント) 直流安定化電源</div><div class="row"><span class="pr">¥105,600</span><span class="sub"></span></div></div></a>
+<a class="pc" href="https://orutika.com/product/0023868/" target="_blank" rel="noopener" title="E3633A / 外観[3] (1.美品 2.良好 3.目立つ傷なし 4.傷あり) / 付属:3P AC電源コード / マニュアルはメーカーウェブサイトにてダウンロードできます。"><span class="ph"><img src="https://orutika.com/wp/wp-content/uploads/product/023868/1-1-300x225.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">E3633A</div><div class="sub">キーサイトテクノロジー (アジレント) 直流安定化電源</div><div class="row"><span class="pr">¥105,600</span><span class="sub"></span></div></div></a>
+<a class="pc" href="https://orutika.com/product/0023857/" target="_blank" rel="noopener" title="FC-7R-M / 外観[3] (1.美品 2.良好 3.目立つ傷なし 4.傷あり) / 付属:屑箱:TR-FC7(実装)"><span class="ph"><img src="https://orutika.com/wp/wp-content/uploads/product/023857/1-1-300x225.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">FC-7R-M</div><div class="sub">住友電工 ハンディ光ファイバカッター</div><div class="row"><span class="pr">¥22,000</span><span class="sub"></span></div></div></a>
+<a class="pc" href="https://orutika.com/product/0023858/" target="_blank" rel="noopener" title="FC-7R-M / 外観[3] (1.美品 2.良好 3.目立つ傷なし 4.傷あり) / 付属:屑箱:TR-FC7(実装)"><span class="ph"><img src="https://orutika.com/wp/wp-content/uploads/product/023858/1-1-300x225.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">FC-7R-M</div><div class="sub">住友電工 ハンディ光ファイバカッター</div><div class="row"><span class="pr">¥22,000</span><span class="sub"></span></div></div></a>
+<a class="pc" href="https://orutika.com/product/0023859/" target="_blank" rel="noopener" title="FC-7R-M / 外観[3] (1.美品 2.良好 3.目立つ傷なし 4.傷あり) / 付属:屑箱:TR-FC7(実装)"><span class="ph"><img src="https://orutika.com/wp/wp-content/uploads/product/023859/1-1-300x225.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">FC-7R-M</div><div class="sub">住友電工 ハンディ光ファイバカッター</div><div class="row"><span class="pr">¥22,000</span><span class="sub"></span></div></div></a>
+<a class="pc" href="https://orutika.com/product/0023862/" target="_blank" rel="noopener" title="P6243 / 外観[3] (1.美品 2.良好 3.目立つ傷なし 4.傷あり) / 付属:1インチグランドリード 1本 6インチグランドリード1本 3インチグランドリード1本 Yリードアダプタ1本 プローブチップ10本 ライトアングルスクエアピン アダプタ 1個 100Milスクエアピン アダプタ 1個 SMTクリップチップ2本 / プローブ先端部に僅かにクラックがありますが使用には差し支えありません。"><span class="ph"><img src="https://orutika.com/wp/wp-content/uploads/product/023862/1-1-300x225.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">P6243</div><div class="sub">テクトロニクス FETプローブ</div><div class="row"><span class="pr">¥37,400</span><span class="sub"></span></div></div></a>
+<a class="pc" href="https://orutika.com/product/0023863/" target="_blank" rel="noopener" title="P6243 / 外観[3] (1.美品 2.良好 3.目立つ傷なし 4.傷あり) / 付属:1インチグランドリード 1本 6インチグランドリード1本 3インチグランドリード1本 Yリードアダプタ1本 プローブチップ10本 ライトアングルスクエアピン アダプタ 1個 100Milスクエアピン アダプタ 1個 SMTクリップチップ2本 / プローブ先端部に僅かにクラックがありますが使用にあは差し支えありません。"><span class="ph"><img src="https://orutika.com/wp/wp-content/uploads/product/023863/1-1-300x225.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">P6243</div><div class="sub">テクトロニクス FETプローブ</div><div class="row"><span class="pr">¥37,400</span><span class="sub"></span></div></div></a>
+</div>
+<div class="sec"><h2>中古市場(チューコイチ)</h2><span class="cnt">2件</span></div>
+<div class="g5">
+<a class="pc" href="https://www.chukoichi.com/item/11648" target="_blank" rel="noopener" title="PR30-100-LPj / 管理番号 ZZ231123001"><span class="ph"><img src="https://www.chukoichi.com/thumb/w400/50c770943db4360f.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">PR30-100-LPj</div><div class="sub">松定プレシジョン　Matsusada 直流電源</div><div class="row"><span class="pr">¥100,000</span><span class="sub"></span></div></div></a>
+<a class="pc" href="https://www.chukoichi.com/item/9714" target="_blank" rel="noopener" title="U-4100 / 管理番号 AX-001420"><span class="ph"><img src="https://www.chukoichi.com/thumb/w400/SX-K004-0041s1.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">U-4100</div><div class="sub">日立 Hitachi 分光光度計</div><div class="row"><span class="pr ask">問合せ</span><span class="sub"></span></div></div></a>
+</div>
+<div class="sec"><h2>タナカ・トレーディング</h2><span class="cnt">1件</span></div>
+<div class="g5">
+<a class="pc" href="https://www.3915.jp/hp01/11207.html" target="_blank" rel="noopener" title="S6D"><span class="ph"><img src="https://img.3915.jp/img/13700-1.JPG" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">S6D</div><div class="sub">ライカ 実体顕微鏡</div><div class="row"><span class="pr ask">問合せ</span><span class="sub"></span></div></div></a>
+</div>
+<div class="sec"><h2>中古研究機器.com</h2><span class="cnt">3件</span></div>
+<div class="g5">
+<a class="pc" href="https://used-lab.com/news/340%e3%80%80%e6%b8%a9%e5%ba%a6%e3%82%b3%e3%83%b3%e3%83%88%e3%83%ad%e3%83%bc%e3%83%a9%e3%80%81%e3%83%ac%e3%82%a4%e3%82%af%e3%82%b7%e3%83%a7%e3%82%a2-340871/" target="_blank" rel="noopener" title="340 / 新着製品 / 保証:納品後 2週間(消耗品・劣化は対象外)"><span class="ph"><span class="noimg"><b>340</b>写真なし</span><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">340</div><div class="sub">温度コントローラ、レイクショア 340871 340　温度コントローラ、レイクショア 340871</div><div class="row"><span class="pr">¥495,000</span><span class="sub"></span></div></div></a>
+<a class="pc" href="https://used-lab.com/news/fns-ax3-a16c-n1969-%e3%83%95%e3%82%a1%e3%82%b9%e3%83%88%e3%83%bb%e3%83%88%e3%83%a9%e3%83%b3%e3%82%b8%e3%82%a7%e3%83%b3%e3%83%88-%e3%83%90%e3%83%bc%e3%82%b9%e3%83%88%e8%a9%a6%e9%a8%93%e5%99%a8/" target="_blank" rel="noopener" title="FNS-AX3-A16C-N1969 / 新着製品 / 保証:納品後 2週間(消耗品・劣化は対象外)"><span class="ph"><span class="noimg"><b>FNS-AX3-A16C-N1969</b>写真なし</span><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">FNS-AX3-A16C-N1969</div><div class="sub">FNS-AX3-A16C-N1969 ファスト・トランジェント/バースト試験器 ノイズ研究所 FNS1762004</div><div class="row"><span class="pr">¥880,000</span><span class="sub"></span></div></div></a>
+<a class="pc" href="https://used-lab.com/news/sn200%e3%80%80%e3%82%aa%e3%83%bc%e3%83%88%e3%82%af%e3%83%ac%e3%83%bc%e3%83%96%e3%80%80%e3%83%a4%e3%83%9e%e3%83%88%e7%a7%91%e5%ad%a6%e3%80%8065900114/" target="_blank" rel="noopener" title="SN200 / 新着製品 / 保証:納品後 2週間(消耗品・劣化は対象外)"><span class="ph"><span class="noimg"><b>SN200</b>写真なし</span><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">SN200</div><div class="sub">オートクレーブ SN200　オートクレーブ　ヤマト科学</div><div class="row"><span class="pr">¥300,000</span><span class="sub"></span></div></div></a>
+</div>
+<div class="sec"><h2>測定器市場</h2><span class="cnt">6件</span></div>
+<div class="g5">
+<a class="pc" href="http://sokuteiki-market.com/shop/category/item0000011303.html" target="_blank" rel="noopener" title="E9321A / 中古"><span class="ph"><span class="noimg"><b>E9321A</b>写真なし</span><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">E9321A</div><div class="sub">キーサイトテクノロジー (アジレント・HP) ピーク＆アベレージ パワーセンサ</div><div class="row"><span class="pr">¥143,000</span><span class="sub"></span></div></div></a>
+<a class="pc" href="http://sokuteiki-market.com/shop/category/item0000011001.html" target="_blank" rel="noopener" title="DPO5054 / 中古"><span class="ph"><span class="noimg"><b>DPO5054</b>写真なし</span><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">DPO5054</div><div class="sub">テクトロニクス デジタルフォスファオシロスコープ</div><div class="row"><span class="pr">¥594,000</span><span class="sub"></span></div></div></a>
+<a class="pc" href="http://sokuteiki-market.com/shop/category/item0000010583.html" target="_blank" rel="noopener" title="4371-18 / 中古"><span class="ph"><span class="noimg"><b>4371-18</b>写真なし</span><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">4371-18</div><div class="sub">横河電機 μＲ２００００ 記録計</div><div class="row"><span class="pr">¥148,500</span><span class="sub"></span></div></div></a>
+<a class="pc" href="http://sokuteiki-market.com/shop/category/item0000011345.html" target="_blank" rel="noopener" title="6146 / 中古"><span class="ph"><span class="noimg"><b>6146</b>写真なし</span><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">6146</div><div class="sub">エーディーシー 直流電圧／電流発生器</div><div class="row"><span class="pr">¥93,500</span><span class="sub"></span></div></div></a>
+<a class="pc" href="http://sokuteiki-market.com/shop/category/item0000011346.html" target="_blank" rel="noopener" title="9669 / 中古"><span class="ph"><span class="noimg"><b>9669</b>写真なし</span><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">9669</div><div class="sub">日置電機 クランプオンセンサ</div><div class="row"><span class="pr">¥19,800</span><span class="sub"></span></div></div></a>
+<a class="pc" href="http://sokuteiki-market.com/shop/category/item0000011347.html" target="_blank" rel="noopener" title="9018-50 / 中古"><span class="ph"><span class="noimg"><b>9018-50</b>写真なし</span><span class="opened">確認済み</span></span><div class="cap"><div class="mdl">9018-50</div><div class="sub">日置電機 クランプオンプローブ</div><div class="row"><span class="pr">¥16,500</span><span class="sub"></span></div></div></a>
+</div>
+<div class="foot">used-listing-tracker — 自動生成</div>
+</div><script>(function(){function f(){var r=document.documentElement.style,t=document.querySelector('.top'),j=document.querySelector('.jump');r.setProperty('--toph',(t&&getComputedStyle(t).position==='sticky'?t.offsetHeight:0)+'px');r.setProperty('--jumph',(j?j.offsetHeight:0)+'px')}f();addEventListener('resize',f)})();
+(function(){
+  var s=document.getElementById('fresh'); if(!s) return;
+  var today=s.getAttribute('data-today'), K='ult-last-visit', prev='';
+  try{ prev=sessionStorage.getItem(K);
+       if(prev===null){ prev=localStorage.getItem(K)||''; sessionStorage.setItem(K,prev); }
+       localStorage.setItem(K,today); }catch(e){ prev=''; }
+  function md(d){ var p=d.split('-'); return (+p[1])+'/'+(+p[2]); }
+  function apply(){
+    var n=0, seenKey={};
+    document.querySelectorAll('.pc[data-seen]').forEach(function(c){
+      var d=c.getAttribute('data-seen');
+      var u=prev ? (d>prev) : (c.getAttribute('data-recent')==='1');
+      c.classList.toggle('unread',u);
+      if(u && s.contains(c)) n++;
+    });
+    var h=document.getElementById('fresh-h');
+    if(prev){
+      h.innerHTML = n ? '前回('+md(prev)+')から <em>'+n+'件</em> 新しく見つかりました'
+                      : '前回('+md(prev)+')以降、フォローの新着はありません';
+    }else{
+      h.innerHTML = n ? '最近7日間に <em>'+n+'件</em> 見つかりました' : '最近7日間の新着はありません';
+    }
+    s.classList.toggle('has', n>0);
+    var b=document.getElementById('markread'); if(b) b.style.display = n ? '' : 'none';
+    var sub=document.getElementById('fresh-sub'); if(sub) sub.style.display = n ? 'none' : '';
+  }
+  var b=document.getElementById('markread');
+  if(b) b.onclick=function(){ prev=today; try{ sessionStorage.setItem(K,prev); }catch(e){} apply(); };
+  apply();
+})();
+
+(function(){
+  var K='ult-opened', set={};
+  try{ (JSON.parse(localStorage.getItem(K)||'[]')).forEach(function(u){ set[u]=1; }); }catch(e){}
+  function mark(){ document.querySelectorAll('a.pc').forEach(function(a){
+    a.classList.toggle('seen', !!set[a.getAttribute('href')]); }); }
+  document.addEventListener('click', function(ev){
+    var a=ev.target.closest && ev.target.closest('a.pc'); if(!a) return;
+    var u=a.getAttribute('href'); set[u]=1;
+    try{ var l=Object.keys(set); if(l.length>3000) l=l.slice(-3000);
+         localStorage.setItem(K, JSON.stringify(l)); }catch(e){}
+    setTimeout(mark, 0);
+  }, true);
+  window.addEventListener('pageshow', mark);
+  mark();
+})();
+</script></body></html>
