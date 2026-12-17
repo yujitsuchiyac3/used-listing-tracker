@@ -76,10 +76,10 @@ a{color:inherit;text-decoration:none}
 .btn{border:1px solid var(--ink);background:none;color:var(--ink);padding:6px 14px;font:inherit;
   font-size:13px;border-radius:2px;cursor:pointer;white-space:nowrap}
 .btn:hover{background:var(--ink);color:var(--bg)}
-.sec{margin:40px 0 12px;padding-top:14px;border-top:1px solid var(--line);
-  display:flex;align-items:baseline;gap:10px}
-.sec h2{margin:0;font-size:15px}
-.sec .cnt{color:var(--sub);font-size:12px}
+.sec{margin:40px 0 12px;padding-top:12px;border-top:2px solid var(--ink);
+  display:flex;align-items:baseline;gap:12px}
+.sec h2{margin:0;font:700 19px/1.25 var(--f-index)}
+.sec .cnt{font:600 20px/1 var(--f-num);color:var(--hot)}
 .sec .cnt b{color:var(--hot)}
 .sec .rule{display:none}
 .hero + .sec{margin-top:18px}
@@ -136,7 +136,9 @@ a{color:inherit;text-decoration:none}
 .summary b{color:var(--ink);font-weight:600}
 table.tb{border-collapse:collapse;width:100%;font-size:13px}
 table.tb th,table.tb td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left}
-table.tb th{background:var(--head);font-weight:700}
+table.tb th{background:none;font-weight:700;font-size:12px;color:var(--sub);border-bottom:1px solid var(--ink)}
+table.tb td{font-variant-numeric:tabular-nums}
+.tb .hot{background:none;color:var(--hot);font-weight:700}
 table.tb a{color:var(--link)}
 .hot{background:var(--head);font-weight:700}
 .muted{color:var(--sub)}
@@ -210,6 +212,7 @@ details.grp[id]{scroll-margin-top:calc(var(--toph,0px) + 8px)}
   .hero{flex-direction:column;align-items:flex-start}.hero h1{font-size:19px}
   .jump{flex-wrap:nowrap;overflow-x:auto}
   .row{flex-direction:column;align-items:flex-start;gap:0}.row .sub{text-align:left;max-width:100%}
+  table.tb th,table.tb td{padding:6px 5px}
 }
 </style>
 """.replace("FONTSTACK", FONT)
@@ -388,6 +391,8 @@ def build_text(new_by_site, site_names, day: date) -> str:
 def build_html(new_by_site, site_names, day: date, *, kind: str = "new",
                extra_html: str = "", base: str = "") -> str:
     """kind='new' で新着まとめ、kind='all' で全在庫ページを生成。
+    フォローと同じ形: 上にサイトの索引(名前・件数・写真3枚)、下にサイトごとの欄(品を1行ずつ)。
+    新着は欄を開いて、全在庫は閉じて出す(件数が多いので、開いた欄の写真だけ読み込む)。
     extra_html はセクションの後(フッタ前)に差し込む追加HTML。"""
     total = sum(len(v) for v in new_by_site.values())
     n_sites = sum(1 for v in new_by_site.values() if v)
@@ -395,33 +400,50 @@ def build_html(new_by_site, site_names, day: date, *, kind: str = "new",
     if kind == "all":
         title = "全在庫 — 中古計測器トラッカー"
         active, hero = "catalog", f"全在庫 {total:,}件"
-        meta = f"{day:%Y年%m月%d日} 時点 ・ {n_sites}サイト"
+        meta = f"{day:%Y/%m/%d} 時点・{n_sites} サイト"
         empty_msg = "在庫を取得できませんでした。"
     else:
         title = "最新の新着 — 中古計測器トラッカー"
         active, hero = "latest", f"新着 {total}件"
-        meta = f"{day:%Y年%m月%d日} ・ {n_sites}サイトで新着"
-        empty_msg = "本日の新着はありませんでした。"
+        meta = f"{day:%Y/%m/%d}・{n_sites} サイトで新着"
+        empty_msg = "この日の新着はありませんでした。"
 
     out = [page_head(title, active=active, base=base)]
     out.append(f'<div class="hero"><div><h1>{hero}</h1><div class="meta">{meta}</div></div></div>')
 
-    if total == 0:
+    sites = [(s, v) for s, v in new_by_site.items() if v]
+    if not sites:
         out.append(f'<div class="empty">{empty_msg}</div>')
     else:
-        for site, items in new_by_site.items():
-            if not items:
-                continue
-            out.append(f'<div class="sec"><h2>{e(site_names.get(site, site))}</h2>'
-                       f'<span class="cnt">{len(items):,}件</span></div>')
-            out.append('<div class="g5">')
-            out.extend(_card(it) for it in items)
-            out.append("</div>")
+        rows = []
+        for i, (site, items) in enumerate(sites):
+            strip = "".join(
+                f'<i><img src="{e(it.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer"></i>'
+                for it in [x for x in items if _img_ok(x.image_url)][:3])
+            rows.append(
+                f'<li class="p-rest"><a class="hr" href="#s{i}">'
+                f'<span class="hn">{e(site_names.get(site, site))}</span><span class="hc">{len(items):,}</span>'
+                + (f'<span class="hp">{strip}</span>' if strip else "") + '</a></li>')
+        out.append('<ul class="hunt" aria-label="サイト">' + "".join(rows) + "</ul>")
+        out.append('<div class="sort" role="group" aria-label="並べ方">'
+                   '<button type="button" id="by-new" aria-pressed="true">サイトの並び</button>'
+                   '<button type="button" id="by-cheap" aria-pressed="false">安い順</button>'
+                   '<button type="button" id="only-price" aria-pressed="false">価格が出ている品だけ</button></div>')
+        openattr = "" if kind == "all" else " open"
+        for i, (site, items) in enumerate(sites):
+            label = site_names.get(site, site)
+            body = '<ul class="items">' + "".join(
+                _item_row(it, label=label, seen="", site_label="", also=[], day=day, show_found=False)
+                for it in items) + "</ul>"
+            out.append(f'<details class="grp p-rest" id="s{i}"{openattr}><summary>'
+                       f'<span class="gt">{e(label)}</span><span class="gc">{len(items):,}件</span>'
+                       f'</summary>{body}</details>')
 
     if extra_html:
         out.append(extra_html)
 
-    out.append(page_foot())
+    out.append('<div class="foot">used-listing-tracker — 自動生成</div>\n'
+               f"</div><script>{_LAYOUT_JS}{_LIST_JS}</script></body></html>")
     return "\n".join(out)
 
 
@@ -494,6 +516,12 @@ _HUNT_JS = r"""
   var btn=document.getElementById('markread');
   if(btn) btn.onclick=function(){ prev=today; first=false; try{ sessionStorage.setItem(K,prev); }catch(e){} apply(); };
   apply();
+})();
+"""
+
+# 品の行の並べ替え・欄を開く・開いた品を薄く。フォロー・新着・全在庫で共通。
+_LIST_JS = r"""
+(function(){
   /* 並べ方 */
   var lists=[].map.call(document.querySelectorAll('.items'),function(ul){return {ul:ul,orig:[].slice.call(ul.children)};});
   var bn=document.getElementById('by-new'), bc=document.getElementById('by-cheap'), op=document.getElementById('only-price');
@@ -505,7 +533,7 @@ _HUNT_JS = r"""
       arr.forEach(function(li){ li.classList.toggle('off', only && !+li.dataset.price); o.ul.appendChild(li); });
     });
   }
-  if(bn){
+  if(bn && bc && op){
     bn.onclick=function(){bn.setAttribute('aria-pressed','true');bc.setAttribute('aria-pressed','false');sortApply();};
     bc.onclick=function(){bc.setAttribute('aria-pressed','true');bn.setAttribute('aria-pressed','false');sortApply();};
     op.onclick=function(){op.setAttribute('aria-pressed',op.getAttribute('aria-pressed')==='true'?'false':'true');sortApply();};
@@ -528,6 +556,7 @@ _HUNT_JS = r"""
   window.addEventListener('pageshow',mark); mark();
 })();
 """
+_HUNT_JS = _HUNT_JS + _LIST_JS
 
 
 def _img_ok(url: str) -> bool:
@@ -548,7 +577,8 @@ def _days(d: str, day: date) -> int | None:
         return None
 
 
-def _item_row(it: Listing, *, label: str, seen: str, site_label: str, also: list, day: date) -> str:
+def _item_row(it: Listing, *, label: str, seen: str, site_label: str, also: list, day: date,
+              show_found: bool = True) -> str:
     """フォローの品の1行。写真・型番・品名・価格・サイト・見つけた日。
     data-* は tools/watch_report.py が読む(見た目を変えても通知が壊れないように)。"""
     e = html.escape
@@ -564,8 +594,13 @@ def _item_row(it: Listing, *, label: str, seen: str, site_label: str, also: list
     else:
         price = '<span class="itp ask">価格は問合せ</span>'
     n = _days(seen, day)
-    found = (f'<span>{_md(seen)} に発見({n}日前)</span>' if n is not None
-             else '<span>記録を始める前から掲載</span>')
+    if not show_found:
+        found = ""
+    elif n is not None:
+        found = f'<span>{_md(seen)} に発見({n}日前)</span>'
+    else:
+        found = '<span>記録を始める前から掲載</span>'
+    meta = "".join(x for x in (f"<span>{e(site_label)}</span>" if site_label else "", found) if x)
     also_h = f'<span class="italso">{e("・".join(also))}にも当たる</span>' if also else ""
     data = (f' data-key="{e(it.key())}" data-url="{e(it.url)}" data-group="{e(label)}"'
             f' data-seen="{e(seen)}" data-price="{pv}" data-model="{e(title)}"'
@@ -574,7 +609,7 @@ def _item_row(it: Listing, *, label: str, seen: str, site_label: str, also: list
             f'<a class="itph" href="{e(it.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">{img}</a>'
             f'<div class="ittx"><a class="itm" href="{e(it.url)}" target="_blank" rel="noopener">{e(title)}</a>'
             f'<span class="itn">{e(desc)}</span>{price}'
-            f'<span class="itmeta"><span>{e(site_label)}</span>{found}</span>{also_h}</div></li>')
+            + (f'<span class="itmeta">{meta}</span>' if meta else "") + f'{also_h}</div></li>')
 
 
 def _hunt(groups, site_names, day: date, *, with_sections: bool = True) -> str:
