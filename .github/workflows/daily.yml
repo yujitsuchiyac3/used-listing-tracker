@@ -3,9 +3,12 @@ name: daily-listing-html
 # 1日1回(JST 4:17 = UTC 19:17)にクロールしてHTMLを生成・コミットする。
 # GitHub の定期実行は混む時間帯に数時間遅れる(UTC 23:03 指定で 2026-11 は 3〜13 時間遅れた)ため、
 # 混みにくい時刻・半端な分にずらしてある。メール送信はしないため Secrets は不要。手動実行(force_all)も可。
+# 定期実行そのものが起動しない日もある(2026-12-02・03)ため、JST 7:47 に予備を置く。
+# その日の分が済んでいれば予備は下の guard で何もせず終わる。
 on:
   schedule:
     - cron: "17 19 * * *"
+    - cron: "47 22 * * *"
   workflow_dispatch:
     inputs:
       force_all:

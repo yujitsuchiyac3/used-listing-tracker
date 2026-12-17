@@ -358,7 +358,7 @@ def write_trends() -> None:
             cls = " class='hot'" if v > 0 else " class='muted'"
             cells += f"<td{cls} style='text-align:right;'>{v}</td>"
         mat_rows.append(
-            f"<tr><td style='white-space:nowrap;'>{s}</td>{cells}"
+            f"<tr><td>{s}</td>{cells}"
             f"<td style='text-align:right;font-weight:700;'>{site_total[s]}</td></tr>"
         )
 
@@ -368,7 +368,7 @@ def write_trends() -> None:
         rate = f"{site_hit[s]}/{d}" if d else "-"
         avg = f"{site_total[s]/d:.1f}" if d else "-"
         sum_rows.append(
-            f"<tr><td style='white-space:nowrap;'>{s}</td>"
+            f"<tr><td>{s}</td>"
             f"<td style='text-align:center;'>{d}</td>"
             f"<td style='text-align:center;'>{rate}</td>"
             f"<td style='text-align:right;font-weight:700;'>{site_total[s]}</td>"
